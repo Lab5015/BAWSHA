@@ -33,7 +33,10 @@ button.mini{font-size:11px;padding:0 5px;margin-left:6px;line-height:16px}
 .plotbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
 .plotbox .hd{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);padding:0 4px 4px}
 .plotbox .hd b{font-size:13px}
-canvas{width:100%;height:240px;display:block}
+canvas{width:100%;height:240px;display:block;cursor:crosshair}
+.cvwrap{position:relative}
+.zbox{position:absolute;border:1px dashed var(--accent);background:rgba(91,141,239,.15);pointer-events:none}
+button.mini.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .squids{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
@@ -167,6 +170,12 @@ function plot(cv, series, o){
   for(const s of prim){ xs.push(Math.min(...s.x),Math.max(...s.x)); ys.push(Math.min(...s.y),Math.max(...s.y)); }
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const pad=(y1-y0)*0.06||Math.abs(y0)*0.1||0.01; y0-=pad; y1+=pad;
+  const ay0=y0, ay1=y1;   // range automatico (home): le tracce secondarie restano riferite a questo
+  if(cv._zoom && cv._zoom.key!==o.key) cv._zoom=null;   // cambiata vista: torna a home
+  cv._key=o.key;
+  if(cv._zoom){ if(cv._zoom.x) [x0,x1]=cv._zoom.x; if(cv._zoom.y) [y0,y1]=cv._zoom.y; }
+  cv._map={L,T,pw,ph,x0,x1,y0,y1};
+  const zb=$("zh"+cv.id.slice(2)); if(zb) zb.classList.toggle("on",!!cv._zoom);
   const X=v=>L+(v-x0)/(x1-x0||1)*pw, Y=v=>T+ph-(v-y0)/(y1-y0)*ph;
   g.strokeStyle=cssv("--line"); g.fillStyle=cssv("--muted"); g.font="11px system-ui"; g.lineWidth=1;
   const xt=niceTicks(x0*o.xk,x1*o.xk,6), yt=niceTicks(y0,y1,5);
@@ -187,7 +196,7 @@ function plot(cv, series, o){
     let yy=s.y;
     if(s.secondary){ // riscalato sul range dell'asse primario
       const a=Math.min(...s.y), b=Math.max(...s.y), r=(b-a)||1;
-      yy=s.y.map(v=>y0+(y1-y0)*(0.1+0.8*(v-a)/r));
+      yy=s.y.map(v=>ay0+(ay1-ay0)*(0.1+0.8*(v-a)/r));
     }
     g.strokeStyle=s.color.startsWith("var")?cssv(s.color.slice(4,-1)):s.color;
     g.globalAlpha=s.alpha||1; g.lineWidth=s.lw||1.2; g.setLineDash(s.dash||[]);
@@ -211,8 +220,61 @@ function buildPlots(){
   const names={1:"SQUID 1",2:"SQUID 2",3:"SQUID 3",4:"generatore"};
   for(const c of [1,2,3,4]){
     P.insertAdjacentHTML("beforeend",`<div class="plotbox"><div class="hd"><span><span class="dot" style="background:${COL[c]}"></span><b>CH${c}</b> ${names[c]}
-      <button class="mini" onclick="savePNG(${c})" title="Salva l'immagine del grafico">PNG</button><button class="mini" onclick="saveCSV(${c})" title="Salva i dati del grafico">CSV</button></span><span id="st${c}"></span></div><canvas id="cv${c}"></canvas></div>`);
+      <button class="mini" onclick="savePNG(${c})" title="Salva l'immagine del grafico">PNG</button><button class="mini" onclick="saveCSV(${c})" title="Salva i dati del grafico">CSV</button><button class="mini" id="zh${c}" onclick="zoomHome(${c})" title="${ZOOM_HELP}">⌂ home</button></span><span id="st${c}"></span></div><div class="cvwrap"><canvas id="cv${c}" title="${ZOOM_HELP}"></canvas><div class="zbox" id="zb${c}" hidden></div></div></div>`);
+    setupZoom(c);
   }
+}
+
+// ---------------------------------------------------- zoom (solo visualizzazione)
+const ZOOM_HELP="trascina: zoom sul riquadro (banda orizzontale o verticale: un solo asse) · Shift+trascina: sposta · Ctrl+rotella: zoom attorno al cursore (con Shift solo asse x) · doppio click o ⌂: vista intera";
+let zoomRaf=0;
+function redrawSoon(){ if(!zoomRaf) zoomRaf=requestAnimationFrame(()=>{ zoomRaf=0; draw(); }); }
+function zoomHome(c){ $("cv"+c)._zoom=null; redrawSoon(); }
+function setupZoom(c){
+  const cv=$("cv"+c), box=$("zb"+c); let st=null;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  const inv=(m,px,py)=>[m.x0+(px-m.L)/m.pw*(m.x1-m.x0), m.y0+(m.T+m.ph-py)/m.ph*(m.y1-m.y0)];
+  const clampX=(m,px)=>Math.min(Math.max(px,m.L),m.L+m.pw), clampY=(m,py)=>Math.min(Math.max(py,m.T),m.T+m.ph);
+  cv.addEventListener("mousedown",e=>{
+    if(e.button!==0 || !cv._map) return; e.preventDefault();
+    const [px,py]=pos(e); st={px,py,pan:e.shiftKey,m:{...cv._map},key:cv._key};
+  });
+  window.addEventListener("mousemove",e=>{
+    if(!st) return; const m=st.m; let [px,py]=pos(e);
+    if(st.pan){
+      const dx=(px-st.px)/m.pw*(m.x1-m.x0), dy=(py-st.py)/m.ph*(m.y1-m.y0);
+      cv._zoom={key:st.key, x:[m.x0-dx,m.x1-dx], y:[m.y0+dy,m.y1+dy]}; redrawSoon(); return;
+    }
+    px=clampX(m,px); py=clampY(m,py);
+    const w=Math.abs(px-st.px), h=Math.abs(py-st.py);
+    // banda sottile: zoom di un solo asse (riquadro esteso a tutto l'altro asse)
+    const xa=w>=6?[Math.min(px,st.px),Math.max(px,st.px)]:[m.L,m.L+m.pw];
+    const ya=h>=6?[Math.min(py,st.py),Math.max(py,st.py)]:[m.T,m.T+m.ph];
+    Object.assign(box.style,{left:xa[0]+"px",top:ya[0]+"px",width:(xa[1]-xa[0])+"px",height:(ya[1]-ya[0])+"px"});
+    box.hidden=(w<6&&h<6);
+  });
+  window.addEventListener("mouseup",e=>{
+    if(!st) return; const s0=st; st=null; box.hidden=true;
+    if(s0.pan) return;
+    const m=s0.m; let [px,py]=pos(e); px=clampX(m,px); py=clampY(m,py);
+    const w=Math.abs(px-s0.px), h=Math.abs(py-s0.py);
+    if(w<6 && h<6) return;   // semplice click
+    // l'asse non toccato resta com'era (automatico se non era zoomato)
+    const z={key:s0.key, x:cv._zoom?cv._zoom.x:null, y:cv._zoom?cv._zoom.y:null};
+    if(w>=6) z.x=[inv(m,Math.min(px,s0.px),0)[0], inv(m,Math.max(px,s0.px),0)[0]];
+    if(h>=6) z.y=[inv(m,0,Math.max(py,s0.py))[1], inv(m,0,Math.min(py,s0.py))[1]];
+    cv._zoom=z; redrawSoon();
+  });
+  cv.addEventListener("dblclick",()=>zoomHome(c));
+  cv.addEventListener("wheel",e=>{
+    if(!e.ctrlKey || !cv._map) return;    // rotella semplice: scorre la pagina
+    e.preventDefault();
+    const m=cv._map, [px,py]=pos(e), [xc,yc]=inv(m,px,py), f=e.deltaY>0?1.25:0.8;
+    const z=cv._zoom||{key:cv._key,x:null,y:null};
+    z.key=cv._key; z.x=[xc+(m.x0-xc)*f, xc+(m.x1-xc)*f];
+    if(!e.shiftKey) z.y=[yc+(m.y0-yc)*f, yc+(m.y1-yc)*f];
+    cv._zoom=z; redrawSoon();
+  },{passive:false});
 }
 const f3=(v,d=3)=>v==null?"–":v.toFixed(d);
 // VPhi in evidenza nella stessa convenzione delle tracce: su 50 ohm se il ÷2 e' attivo, altrimenti a vuoto
@@ -232,7 +294,7 @@ function draw(){
   const tspan=t[t.length-1]-t[0];
   const [xk,xu]= tspan<2e-3?[1e6,"µs"]:tspan<2?[1e3,"ms"]:[1,"s"];
   const vp=wave.vphi, vok=vp && !vp.error;
-  if(vok) lastVphi[vp.ch]={...vp, when:new Date().toLocaleTimeString()};
+  if(vok && lastVphi[vp.ch]?.t_acq!==vp.t_acq) lastVphi[vp.ch]={...vp, when:new Date().toLocaleTimeString()};
   for(const c of [1,2,3,4]){
     const s=wave.meta[`CH${c}_stats`], clip=wave.meta[`CH${c}_clip`];
     const na=wave.meta.navg||1, unsync=na>1&&wave.meta.forced;
@@ -254,7 +316,7 @@ function draw(){
                {x:xe,y:ye,color:COL[c],dots:true},
                {x:xf,y:yf,color:"#ff4fd8",dots:true,ds:4},
                {x:lx,y:ly,color:"#ff5040",lw:2,dash:[6,4],noscale:true}],
-           {xlabel:`Φ − Φ(WP) [Φ0]   (fronte di salita a colori, fit in magenta, retta = VΦ al WP)`,ylabel:`CH${c} [V]`,xk:1,zero:true,notes:vphiLines(vp)});
+           {key:"vphi",xlabel:`Φ − Φ(WP) [Φ0]   (fronte di salita a colori, fit in magenta, retta = VΦ al WP)`,ylabel:`CH${c} [V]`,xk:1,zero:true,notes:vphiLines(vp)});
       plotData[c]={kind:"vphi",vp,cols:["t_s","CH4_V","phi_Phi0","V","on_edge","in_fit"],
         rows:t.map((tt,i)=>{ const e=i>=i0&&i<=i1; return [tt,wave.CH4[i],e?phiT[i]:phiAll[i],V[i],e?1:0,(i>=f0&&i<=f1)?1:0]; })};
     } else if(view==="xy" && c<4){
@@ -262,18 +324,18 @@ function draw(){
       const nmon=Object.values(elStatus).filter(s=>s.gen_monitor_on).length;
       if(nmon===1 && p && p.gen_monitor_on && p.gen1_on && p.gen1.source==="Phib" && p.gen1.amp_pp){
         const k=p.gen1.amp_pp/1.0, x=wave.CH4.map(v=>p.Phib_uA+v*k);
-        plot(cv,[{x,y:V,color:COL[c],dots:true}],{xlabel:`Phib [µA] (rampa ${p.gen1.amp_pp.toFixed(0)} µA pp su ${p.Phib_uA.toFixed(2)})`,ylabel:`CH${c} [V]`,xk:1});
+        plot(cv,[{x,y:V,color:COL[c],dots:true}],{key:"xyPhib",xlabel:`Phib [µA] (rampa ${p.gen1.amp_pp.toFixed(0)} µA pp su ${p.Phib_uA.toFixed(2)})`,ylabel:`CH${c} [V]`,xk:1});
         plotData[c]={kind:"xy",cols:["t_s","CH4_V","Phib_uA","V"],rows:t.map((tt,i)=>[tt,wave.CH4[i],x[i],V[i]])};
       } else {
         const mon=Object.entries(elStatus).filter(([k,s])=>s.gen_monitor_on).map(([k])=>"ch"+k);
         const why=mon.length>1?` — monitor acceso su ${mon.join(", ")}: CH4 è la loro somma`:mon.length?` — monitor su ${mon[0]}, non su ch${c}`:"";
-        plot(cv,[{x:wave.CH4,y:V,color:COL[c],dots:true}],{xlabel:"CH4 [V]"+why,ylabel:`CH${c} [V]`,xk:1});
+        plot(cv,[{x:wave.CH4,y:V,color:COL[c],dots:true}],{key:"xyCH4",xlabel:"CH4 [V]"+why,ylabel:`CH${c} [V]`,xk:1});
         plotData[c]={kind:"xy",cols:["t_s","CH4_V","V"],rows:t.map((tt,i)=>[tt,wave.CH4[i],V[i]])};
       }
     } else {
       const ser=[{x:t,y:V,color:COL[c]}];
       if(ov && c<4) ser.unshift({x:t,y:wave.CH4,color:COL[4],secondary:true,alpha:.45,dash:[4,3],lw:1});
-      plot(cv,ser,{xlabel:`t [${xu}]`,ylabel:`CH${c} [V]`,xk});
+      plot(cv,ser,{key:"t",xlabel:`t [${xu}]`,ylabel:`CH${c} [V]`,xk});
       plotData[c]={kind:"time",cols:c<4?["t_s",`CH${c}_V`,"CH4_V"]:["t_s","CH4_V"],rows:t.map((tt,i)=>c<4?[tt,V[i],wave.CH4[i]]:[tt,V[i]])};
     }
     if(plotData[c]) plotData[c].meta={time:new Date().toISOString(),view,navg:na,step,corr50:!!info.corr50,elec:elStatus[c<4?c:0]};
