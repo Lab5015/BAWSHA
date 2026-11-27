@@ -78,7 +78,9 @@ with Scope() as s:
   almeno dal 09/11/2026 e SQUIDViewer lo riscrive a ogni caricamento del setup. Provato
   il 27/11/2026 in modo AMP (Q=04 → 00 → 04, generatore su Phib): curva V–Φ, periodo e V(WP)
   invariati entro il rumore (V(WP) entro 4 mV, cioè < 0,003 Φ0), nessun altro registro
-  cambiato. Lasciato a 04. Non provato in FLL.
+  cambiato. In FLL (Rf 10 kΩ, loop agganciato: pendenza uscita/rampa −1,185, residui 11 mV)
+  livello medio e pendenza invariati: |Δ| < 0,1 mV su 50 Ω, cioè < 0,5 mΦ0, con generatore
+  acceso e spento. Nessun effetto osservabile: lasciato a 04 (`data/test_Q2_bit*.h5`).
 - Le scritture verso l'elettronica sono bloccate finché non si arma l'interfaccia
   ("scritture: OFF" → "ARMATE"). Ogni scrittura viene riletta dal dump `z8` e registrata
   in `data/actions.log`.
