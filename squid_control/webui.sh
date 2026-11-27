@@ -51,7 +51,16 @@ running_pid() {
 
 port_busy() { ss -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$PORT\$"; }
 
-other_instances() { pgrep -f "webui/server.py" || true; }
+other_instances() {
+    # solo processi python con webui/server.py fra gli argomenti (pgrep -f da solo trova anche
+    # le shell il cui comando contiene la stringa)
+    local pid exe
+    for pid in $(pgrep -f "webui/server.py" || true); do
+        exe="$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | head -n 1)"
+        [[ "$(basename "$exe")" == python* ]] || continue
+        tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | grep -qx "webui/server.py\|.*/webui/server.py" && echo "$pid"
+    done
+}
 
 check_free() {
     # un solo programma alla volta su seriale e oscilloscopio
