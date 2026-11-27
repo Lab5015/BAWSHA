@@ -255,10 +255,13 @@ class App:
                   "I": lambda: self.elec.set_I(ch, float(v["uA"]), v.get("range")),
                   "switches": lambda: self.elec.set_switches(ch, **v),
                   "PhiX_disconnect": lambda: self.elec.set_PhiX_disconnect(ch, bool(v)),
+                  "mode_cfg": lambda: self.elec.set_mode_cfg(ch, **v),
                   "gen": lambda: self.elec.set_generator(ch, **v),
                   "gen_enable": lambda: self.elec.gen_enable(ch, **v)}[p]
             log_action(f"ch{ch} SET {p}={v!r} | prima: {before}")
             after = fn()
+            if not isinstance(after, str):      # es. set_mode_cfg: elenco dei registri scritti
+                after = f"{after} {self.elec.dump(ch)}"
             log_action(f"ch{ch}   dopo: {after}")
             msg = f"ch{ch} {p} = {v} (verificato sul dump)"
             if p == "gen_enable" and v.get("monitor"):

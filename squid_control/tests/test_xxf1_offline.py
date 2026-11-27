@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from squidctl.xxf1 import FIELDS, checksum, decode_dump, frame, parse_reply  # noqa: E402
+from squidctl.xxf1 import FIELDS, XXF1, checksum, decode_dump, frame, parse_reply  # noqa: E402
 
 DATI = ROOT / "captures"
 
@@ -88,7 +88,49 @@ def test_decode_vs_stp():
         print("   gen1:", p["gen1"], " on:", p["gen1_on"], "monitor:", p["gen_monitor_on"])
 
 
+class FakeXXF1(XXF1):
+    """Driver senza porta: il dump sta in memoria, le scritture lo aggiornano."""
+    def __init__(self, dump):
+        self._d = dump
+        self.writes = []
+
+    def dump(self, channel):
+        return self._d
+
+    def write_field(self, channel, name, value, verify=True):
+        letter, sub, pos, n = FIELDS[name]
+        self.writes.append(f"{letter}{sub}{value}")
+        self._d = self._d[:pos] + value + self._d[pos + n:]
+        return self._d
+
+
+REST = ("0780280003650A9A7620FD1D802477B664680D646664600FCFFFFFFFFFFFF8002A70086460000644000F1000F30360099F"
+        "0000000100007C7C7C0410000000000000000000000007443400001190001000006")
+
+
+def test_mode_cfg_encoding():
+    """Codici prodotti da set_mode_cfg confrontati con le scritture di SQUIDViewer (cattura 2)."""
+    cases = [  # (impostazione, scrittura attesa: lettera + sotto-indice + dati)
+        ({"RfX_amp": "2.5"}, "a0078028C"), ({"RfX_amp": "10"}, "a00780288"),
+        ({"RfX_fll": "2.5"}, "a00780283"), ({"ExtFlux_amp": "2.0"}, "a00780E80"),
+        ({"ExtFlux_amp": "2.5"}, "a00780680"), ({"ExtFlux_fll": "2.0"}, "a00798280"),
+        ({"ExtFlux_fll": "10"}, "a00790280"), ({"in_term_amp": False}, "a00380280"),
+        ({"amp_gain": 1100}, "S004"), ({"amp_bw": "acAmp OFF"}, "S036"), ({"amp_bw": "0.2 MHz"}, "S030"),
+        ({"gbp_GHz": "0.27"}, "m001"), ({"gbp_GHz": "1.28"}, "m009"),
+        ({"Rf_amp_kOhm": "30.0"}, "n0E"), ({"Rf_fll_kOhm": "OFF"}, "n10"),
+    ]
+    for cfg, want in cases:
+        e = FakeXXF1(REST)
+        e.set_mode_cfg(1, **cfg)
+        assert e.writes == [want], (cfg, e.writes, want)
+        back = decode_dump(e._d)
+        for k, v in cfg.items():
+            assert str(back[k]) == str(v), (k, back[k], v)
+    print(f"set_mode_cfg: {len(cases)} casi coincidono con la cattura e si rileggono dal dump")
+
+
 if __name__ == "__main__":
+    test_mode_cfg_encoding()
     test_frame_examples()
     test_all_frames()
     test_write_lengths()

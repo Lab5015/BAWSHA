@@ -78,9 +78,18 @@ DUMP_LEN = 164  # cifre utili usate dalla mappa (il dump reale e' piu' lungo)
 
 RF_TABLE = ["OFF", "0.70", "0.75", "0.91", "1.00", "2.14", "2.31", "2.73", "3.00",
             "7.00", "7.50", "9.10", "10.0", "23.1", "30.0", "100"]  # kOhm
-GBP_TABLE = None  # 19 voci 0.23...7.20 GHz: valori intermedi non noti
+# Gain Bandwidth Product [GHz], indice = registro m (ordine del menu, manuale XXF-1 p. 62)
+GBP_TABLE = ["0.23", "0.27", "0.30", "0.38", "0.47", "0.55", "0.66", "0.82", "1.04", "1.28",
+             "1.50", "1.80", "2.25", "2.80", "3.30", "4.00", "5.00", "6.20", "7.20"]
 AMP_GAIN = [1100, 1400, 1700, 2000]
+# Amp Bandwidth: codice nel registro S (cifra 1). Nel menu "ac Amp OFF" e' la prima voce (codice 6)
 AMP_BW = ["0.2 MHz", "0.7 MHz", "1.5 MHz", "3.5 MHz", "20 MHz", "Full", "acAmp OFF"]
+# RfX @ Amp (bit 3-2) e @ FLL (bit 1-0) del registro a. A riposo 00 = OFF; SQUIDViewer scrive 01
+# per "OFF" (cattura 2). Ext. Flux @ Amp (bit 11-10) e @ FLL (bit 16-15): codici dalla cattura 2.
+RFX_CODES = {"OFF": 0b01, "2.5": 0b11, "10": 0b10}
+EXTFLUX_CODES = {"OFF": 0b00, "2.0": 0b11, "2.5": 0b01, "10": 0b10}
+A_FIELDS = {"RfX_amp": (2, RFX_CODES), "RfX_fll": (0, RFX_CODES),
+            "ExtFlux_amp": (10, EXTFLUX_CODES), "ExtFlux_fll": (15, EXTFLUX_CODES)}
 GEN_SOURCE = {0: "Ib", 2: "Vb", 4: "I", 5: "PhiX", 6: "Phib"}
 GEN_WAVE = ["triangle", "sawtooth+", "sawtooth-", "square", "sine", "noise"]
 GEN_PHASE = [0, 90, 180, 270]
@@ -103,6 +112,16 @@ A_BITS = {
     "PhiXDisconnect": 19, "ExtFluxTerm": 18, "OutCouplingAC": 13, "SquidDummy": 12,
     "InTermFLL": 9, "SquidGainNeg": 8, "AmpGainPos": 7,
 }
+
+
+def _a_field(a: int, name: str) -> str:
+    """Campo a 2 bit del registro a -> etichetta del menu (kOhm). 00 per RfX = OFF (riposo)."""
+    shift, codes = A_FIELDS[name]
+    v = a >> shift & 0b11
+    if v == 0:
+        return "OFF"
+    inv = {c: k for k, c in codes.items()}
+    return inv.get(v, f"?{v:02b}")
 
 
 def split_dump(dump: str) -> dict:
@@ -150,14 +169,22 @@ def decode_dump(dump: str) -> dict:
         "Rf_amp_kOhm": RF_TABLE[int(f["n0"], 16)],
         "Rf_fll_kOhm": RF_TABLE[int(f["n1"], 16)],
         "gbp_index": int(f["m"], 16),
+        "gbp_GHz": GBP_TABLE[int(f["m"], 16)] if int(f["m"], 16) < len(GBP_TABLE) else f["m"],
+        "in_term_amp": bool(a >> 22 & 1),
+        "in_term_fll": bool(a >> 9 & 1),
+        "amp_gain_positive": bool(a >> 7 & 1),
+        "squid_gain_negative": bool(a >> 8 & 1),
+        **{k: _a_field(a, k) for k in A_FIELDS},
         "amp_gain": AMP_GAIN[int(S[0], 16) & 3],
         "amp_bw": AMP_BW[int(S[1], 16)] if int(S[1], 16) < len(AMP_BW) else S[1],
         "digital_aux": DIGAUX[int(f["t"], 16)] if int(f["t"], 16) < 3 else f["t"],
         "Ib_to_zero": bool(int(Q[1], 16) & 1),
         "Vb_to_zero": bool(int(Q[1], 16) & 2),
         "Phib_to_zero": bool(int(Q[1], 16) & 8),
-        "I_on": bool(int(Q[0], 16) & 1),
-        "PhiX_on": bool(int(Q[0], 16) & 2),
+        # Q cifra 0: "Set To Zero" della Source palette (negli .stp "I on/off", "PhiX on/off").
+        # Verificato per I: bit = 1 -> I azzerata, la modulazione V-Phi sparisce. PhiX per analogia.
+        "I_to_zero": bool(int(Q[0], 16) & 1),
+        "PhiX_to_zero": bool(int(Q[0], 16) & 2),
         "int_reset": f["O"] == "1",
         "gen1_on": bool(v4 & 1),
         "gen2_on": bool(v4 & 2),
@@ -326,8 +353,8 @@ class XXF1:
 
     def set_switches(self, ch, **sw):
         """Interruttori del registro Q (lettura-modifica-scrittura).
-        Chiavi: I_on, PhiX_on, Ib_to_zero, Vb_to_zero, Phib_to_zero."""
-        bits = {"I_on": (0, 1), "PhiX_on": (0, 2), "Ib_to_zero": (1, 1),
+        Chiavi: I_to_zero, PhiX_to_zero, Ib_to_zero, Vb_to_zero, Phib_to_zero."""
+        bits = {"I_to_zero": (0, 1), "PhiX_to_zero": (0, 2), "Ib_to_zero": (1, 1),
                 "Vb_to_zero": (1, 2), "Phib_to_zero": (1, 8)}
         q = [int(c, 16) for c in split_dump(self.dump(ch))["Q"]]
         for k, on in sw.items():
@@ -340,6 +367,43 @@ class XXF1:
         a = int(split_dump(self.dump(ch))["a"], 16)
         a = (a | 1 << 19) if disconnect else (a & ~(1 << 19))
         return self.write_field(ch, "a", f"{a:07X}")
+
+    def set_mode_cfg(self, ch, **cfg):
+        """Impostazioni della Mode palette, solo quelle passate. Chiavi:
+        in_term_amp, in_term_fll, amp_gain_positive, squid_gain_negative (bool);
+        RfX_amp, RfX_fll ("OFF", "2.5", "10"); ExtFlux_amp, ExtFlux_fll ("OFF", "2.0", "2.5", "10");
+        Rf_amp_kOhm, Rf_fll_kOhm (voce di RF_TABLE); amp_gain (1100...2000); amp_bw (voce di AMP_BW);
+        gbp_GHz (voce di GBP_TABLE); mode ("AMP"/"FLL", scritto per ultimo).
+        Ogni registro viene scritto una sola volta e verificato sul dump."""
+        f = split_dump(self.dump(ch))
+        done = []
+        bits = {"in_term_amp": 22, "in_term_fll": 9, "amp_gain_positive": 7, "squid_gain_negative": 8}
+        a0 = a = int(f["a"], 16)
+        for k, b in bits.items():
+            if k in cfg:
+                a = (a | 1 << b) if cfg[k] else (a & ~(1 << b))
+        for k, (shift, codes) in A_FIELDS.items():
+            if k in cfg:
+                a = (a & ~(0b11 << shift)) | (codes[str(cfg[k])] << shift)
+        if a != a0:
+            self.write_field(ch, "a", f"{a:07X}")
+            done.append("a")
+        for k, field in (("Rf_amp_kOhm", "n0"), ("Rf_fll_kOhm", "n1")):
+            if k in cfg:
+                self.write_field(ch, field, f"{RF_TABLE.index(str(cfg[k])):X}")
+                done.append(field)
+        if "amp_gain" in cfg or "amp_bw" in cfg:
+            g = AMP_GAIN.index(int(cfg["amp_gain"])) if "amp_gain" in cfg else int(f["S"][0], 16)
+            bw = AMP_BW.index(cfg["amp_bw"]) if "amp_bw" in cfg else int(f["S"][1], 16)
+            self.write_field(ch, "S", f"{g:X}{bw:X}")
+            done.append("S")
+        if "gbp_GHz" in cfg:
+            self.write_field(ch, "m", f"{GBP_TABLE.index(str(cfg['gbp_GHz'])):02X}")
+            done.append("m")
+        if "mode" in cfg:
+            self.set_mode(ch, cfg["mode"])
+            done.append("b")
+        return done
 
     def set_mode(self, ch, mode: str):
         return self.write_field(ch, "b", {"AMP": "0", "FLL": "1"}[mode.upper()])

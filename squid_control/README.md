@@ -70,10 +70,14 @@ with Scope() as s:
   ("scritture: OFF" → "ARMATE"). Ogni scrittura viene riletta dal dump `z8` e registrata
   in `data/actions.log`.
 - Non sono mai stati scritti: Io, heater, Source Mode. Il driver non li espone.
-- Interruttori "I on", "PhiX on", "PhiX disconnect": codifica presa dalle catture, ma non
-  ancora provata da script.
+- Registro Q, cifra 0: sono i "Set To Zero" di I e PhiX (negli `.stp` compaiono come
+  "I on/off" e "PhiX on/off"). Verificato per I il 27/11/2026: bit = 1 azzera I e la
+  modulazione V–Φ sparisce. Per PhiX è per analogia, non verificato.
 - Il bit 19 del registro `a` vale 1 quando PhiX è **scollegato** (verificato sulle catture;
   il protocollo ricostruito ipotizzava il contrario).
+- Mode palette: tutti i controlli (Rf, RfX, Ext. Flux, Input termination, Amp gain e banda,
+  GBP, segni dei guadagni) sono nell'interfaccia. Le codifiche riproducono le scritture di
+  SQUIDViewer nella cattura 2 (`tests/test_xxf1_offline.py`); prova dal vivo fatta sul GBP.
 - Monitor del generatore: l'uscita è unica. L'interfaccia lo tiene acceso su un solo canale
   alla volta e mette il trigger su CH4, 0 V, fronte di salita.
 - Medie: media hardware del TBS. Serve un trigger stabile; ogni acquisizione mediata richiede
@@ -86,6 +90,21 @@ with Scope() as s:
   Con il ÷2 tracce e file sono riferiti al carico da 50 Ω, come in `acquireVphi.py`.
 - Dati a 2 byte: il TBS dichiara `BYT_Or MSB` ma invia prima il byte meno significativo
   (verificato).
+
+## Sensore a due stadi: chi polarizza cosa
+
+Dal manuale XXF-1 (v3.3.21, p. 24, 30, 32, 34), cablaggio standard di Fig. 6:
+
+| Parametro | Agisce su | Note |
+|---|---|---|
+| I (Source) | sensore (1° stadio) | polarizzazione in tensione tramite Rb; verificato: con I a zero la modulazione sparisce |
+| Phib (Bias) | sensore | bobina di feedback ±Φ, la stessa del FLL; è l'asse X della V–Φ complessiva |
+| Ib (Bias) | array (2° stadio) | passa per ±V; con Ib sotto la critica dell'array l'uscita resta piatta a −G·Vb |
+| PhiX (Source) | array | flusso di bias dell'array; scollegato = Φx ≈ 0, caratteristica di Fig. 12a |
+| Vb (Bias) | preamplificatore | tensione di riferimento sottratta alla tensione dell'array ("V−Vb") |
+
+Il tutorial del gruppo attribuisce Ib e Vb al sensore e I all'array: il manuale e la prova
+su I dicono il contrario.
 
 ## Punto di lavoro e VΦ
 
