@@ -188,7 +188,7 @@ class Scope:
 
     # ---------------------------------------------------------- acquisizione
     def acquire(self, channels=(1, 2, 3, 4), timeout=10.0, force_after=None,
-                correction_50ohm=False) -> dict:
+                correction_50ohm=False, width=2, keep_raw=False) -> dict:
         """
         Acquisisce un record nuovo (sequenza singola) e legge i canali richiesti.
 
@@ -200,6 +200,8 @@ class Scope:
         Dati a 2 byte: in SAMPLE il byte basso e' 0, in AVERAGE contiene i bit in piu' della media.
         Il TBS dichiara BYT_Or MSB ma invia il byte meno significativo per primo (verificato:
         letti big-endian i valori stanno in 0..255).
+        width=1: un byte per punto (solo in SAMPLE: nessuna perdita, trasferimento dimezzato).
+        keep_raw=True: aggiunge out["raw"][c] = (codici, ymult, yoff, yzero).
 
         Ritorna {"t": array [s], "CH1": array [V], ..., "meta": {...}}.
         """
@@ -227,15 +229,18 @@ class Scope:
                     raise TimeoutError("acquisizione non completata (trigger?)")
                 time.sleep(0.02)
             rec = int(float(ins.query("HORizontal:RECOrdlength?")))
-            ins.write(f"DATa:ENCdg RIBinary;:DATa:WIDth 2;:DATa:STARt 1;:DATa:STOP {rec}")
+            if width not in (1, 2):
+                raise ValueError("width 1 o 2")
+            ins.write(f"DATa:ENCdg RIBinary;:DATa:WIDth {width};:DATa:STARt 1;:DATa:STOP {rec}")
             out = {"meta": {"forced": nforced > 0, "n_forced": nforced, "navg": navg,
                             "record": rec, "t_acq": time.time()}}
             t = None
             for c in channels:
                 ins.write(f"DATa:SOUrce CH{c}")
                 pre = ins.query("WFMOutpre?").split(";")
-                raw = ins.query_binary_values("CURVe?", datatype="h", is_big_endian=False,
-                                              container=np.array, expect_termination=True)
+                raw = ins.query_binary_values("CURVe?", datatype="h" if width == 2 else "b",
+                                              is_big_endian=False, container=np.array,
+                                              expect_termination=True)
                 xincr, xzero = float(pre[9]), float(pre[10])
                 ymult, yoff, yzero = float(pre[13]), float(pre[14]), float(pre[15])
                 v = (raw.astype(float) - yoff) * ymult + yzero
@@ -245,8 +250,11 @@ class Scope:
                 if t is None:
                     t = xzero + np.arange(len(v)) * xincr
                 # fondo scala del convertitore (8 bit -128..127, qui x256): segnala il clipping
-                out["meta"][f"CH{c}_clip"] = bool(np.any(raw >= 127 * 256) or np.any(raw <= -128 * 256))
+                k = 256 if width == 2 else 1
+                out["meta"][f"CH{c}_clip"] = bool(np.any(raw >= 127 * k) or np.any(raw <= -128 * k))
                 # lsb del convertitore a 8 bit (la media lo migliora di ~sqrt(navg) sul rumore)
-                out["meta"][f"CH{c}_lsb"] = 256 * ymult / (2 if correction_50ohm else 1)
+                out["meta"][f"CH{c}_lsb"] = k * ymult / (2 if correction_50ohm else 1)
+                if keep_raw:
+                    out.setdefault("raw", {})[c] = (raw, ymult, yoff, yzero)
             out["t"] = t
             return out

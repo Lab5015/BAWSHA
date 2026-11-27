@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT))
 from squidctl import xxf1  # noqa: E402
 from squidctl.scope import DEFAULT_RESOURCE, Scope  # noqa: E402
 from squidctl import vphi  # noqa: E402
+from squidctl import noise  # noqa: E402
 
 DATA = ROOT / "data"   # sovrascritto da --data-dir
 MAX_PTS = 5000
@@ -46,6 +47,41 @@ def log_scope(msg):
     """Errori e riconnessioni dell'oscilloscopio (per capire quando e perche' si perde)."""
     with open(DATA / "scope.log", "a") as f:
         f.write(f"{datetime.now().isoformat(timespec='seconds')} {msg}\n")
+
+
+# campi del dump che definiscono il punto di lavoro (bias, modo, amplificatore, sorgenti)
+WP_FIELDS = ("a", "b", "c", "f", "j", "m", "n0", "n1", "q", "r", "S", "Q", "O")
+
+
+def wp_key(dump):
+    d = xxf1.split_dump(dump)
+    return "".join(d[k] for k in WP_FIELDS)
+
+
+def noise_key(dump, scale):
+    """Configurazione che rende confrontabili due record di rumore: punto di lavoro,
+    generatori (accesi/spenti e forma) e scala dell'oscilloscopio."""
+    d = xxf1.split_dump(dump)
+    return wp_key(dump) + d["v1"] + d["v4"] + f"|{scale:g}"
+
+
+def load_vphi_cal():
+    """VPhi iniziale per canale dall'ultimo data/squid_state_*.json (poi aggiornato dai fit)."""
+    cal = {}
+    files = sorted(DATA.glob("squid_state_*.json"))
+    if not files:
+        return cal
+    try:
+        d = json.loads(files[-1].read_text())
+        for c, ch in d["channels"].items():
+            s = ch.get("sensitivity")
+            if s:
+                cal[int(c)] = {"VPhi_open": s["VPhi_open_V_per_Phi0"][0], "err": s["VPhi_open_V_per_Phi0"][1],
+                               "t": datetime.fromisoformat(d["created"]).timestamp(),
+                               "source": files[-1].name, "wp": wp_key(ch["dump"])}
+    except Exception as e:  # noqa: BLE001
+        print(f"VPhi da {files[-1]} non letto: {e!r}")
+    return cal
 
 
 class App:
@@ -67,6 +103,14 @@ class App:
         self.status_period = 2.0
         self.vphi_hw = 0.035      # semiampiezza della finestra del fit di VPhi [Phi0]
         self.last_vphi = None     # analisi V-Phi dell'ultimo record (salvata nell'h5)
+        # modo dell'oscilloscopio: "vphi" (record brevi, generatore e monitor) o "noise" (PSD)
+        self.mode = "vphi"
+        self.noise_nwin = 20      # finestre LF di Welch richieste (2 per record)
+        self.noise_buf = None     # buffer su disco, creato al primo record di rumore
+        self.noise_scale = {c: 0.02 for c in noise.CHANNELS}   # V/div in modo rumore
+        self.noise_saved = None   # impostazioni dello scope da ripristinare all'uscita
+        self.noise_t_rec = None   # durata dell'ultimo ciclo acquisizione + lettura [s]
+        self.vphi_cal = load_vphi_cal()   # VPhi per canale per la conversione in flusso
         self.connect_scope()
         self.connect_elec()
 
@@ -136,7 +180,7 @@ class App:
                 "elec": self.elec.port_name if self.elec else None, "elec_err": self.elec_err,
                 "ident": getattr(self, "ident", None) if self.elec else None,
                 "running": self.running, "armed": self.armed, "corr50": self.corr50,
-                "vphi_hw": self.vphi_hw}
+                "vphi_hw": self.vphi_hw, "mode": self.mode, "noise_nwin": self.noise_nwin}
 
     # ------------------------------------------------------------- thread
     def scope_thread(self):
@@ -151,7 +195,16 @@ class App:
                 time.sleep(0.2)
                 continue
             try:
+                if self.mode == "noise":
+                    if self.noise_saved is None:
+                        self.noise_enter(sc)
+                    self.noise_step(sc)
+                    continue
+                if self.noise_saved is not None:
+                    self.noise_exit(sc)
                 r = sc.acquire(force_after=1.0, correction_50ohm=self.corr50)
+                if self.mode != "vphi":
+                    continue   # modo cambiato durante l'acquisizione: record non pubblicato
                 self.last = r
                 n = len(r["t"])
                 step = max(1, int(np.ceil(n / MAX_PTS)))
@@ -193,11 +246,87 @@ class App:
                              halfwidth=self.vphi_hw)
         except ValueError as e:
             return {"ch": c, "error": str(e)}
+        self.vphi_cal[c] = {"VPhi_open": a["VPhi_V_per_Phi0"], "err": a["VPhi_err"], "t": time.time(),
+                            "source": "fit dal vivo", "wp": wp_key(self.status[c]["dump"])}
         a.update(ch=c, halfwidth=self.vphi_hw, disp_factor=1.0 / k, pp_uA=g1["amp_pp"],
                  VPhi_50ohm=a["VPhi_V_per_Phi0"] / 2, VPhi_50ohm_err=a["VPhi_err"] / 2,
                  Ib_uA=p["Ib_uA"], Vb_uV=p["Vb_uV"], Phib_uA=p["Phib_uA"],
                  navg=r["meta"].get("navg", 1), t_acq=r["meta"]["t_acq"])
         return a
+
+    # ------------------------------------------------------ modo rumore
+    def noise_enter(self, sc):
+        """Salva le impostazioni dello scope e passa a 200 000 punti a 125 MS/s, AC, SAMPLE."""
+        self.noise_saved = sc.settings()
+        sc.set_averaging(1)
+        sc.set_horizontal(record=noise.REC, scale=noise.HSCALE)
+        sc.set_trigger(mode="AUTO")
+        for c in noise.CHANNELS:
+            sc.set_channel(c, coupling="AC", scale=self.noise_scale[c], offset=0.0, position=0.0)
+        self.push({"type": "ok", "msg": "oscilloscopio in modo rumore: 200 000 punti, 125 MS/s, CH1-3 in AC"})
+
+    def noise_exit(self, sc):
+        """Ripristina le impostazioni dello scope salvate all'ingresso nel modo rumore."""
+        s0, self.noise_saved = self.noise_saved, None
+        for c in noise.CHANNELS:
+            x = s0["channels"][c]
+            sc.set_channel(c, coupling=x["coupling"], scale=x["scale"], offset=x["offset"],
+                           position=x["position"])
+        sc.set_horizontal(record=s0["record"], scale=s0["hscale"])
+        sc.set_trigger(mode=s0["trig_mode"])
+        sc.set_averaging(s0["navg"])
+        self.push({"type": "ok", "msg": "oscilloscopio riportato alle impostazioni V-Phi"})
+        self.push({"type": "scope_settings", **sc.settings()})
+
+    def noise_step(self, sc):
+        """Un record di CH1-3: buffer su disco, PSD media per canale, scala automatica."""
+        t0 = time.monotonic()
+        r = sc.acquire(channels=noise.CHANNELS, force_after=0.3, width=1, keep_raw=True, timeout=60)
+        fs = 1.0 / (r["t"][1] - r["t"][0])
+        if len(r["t"]) != noise.REC or abs(fs / noise.FS_EXPECTED - 1) > 1e-3:
+            # impostazioni cambiate dal pannello dell'oscilloscopio: record scartato, le riapplico
+            sc.set_horizontal(record=noise.REC, scale=noise.HSCALE)
+            self.push({"type": "error", "src": "rumore",
+                       "msg": f"record di {len(r['t'])} punti a {fs:.3g} S/s scartato: base tempi reimpostata"})
+            return
+        n_rec = -(-self.noise_nwin // noise.windows_per_record())
+        if self.noise_buf is None:
+            self.noise_buf = noise.NoiseBuffer(DATA / "noise_buffer", n_rec)
+        self.noise_buf.resize(n_rec)
+        codes, scaling, keys, valid, chinfo = {}, {}, {}, {}, {}
+        for c in noise.CHANNELS:
+            v = r[f"CH{c}"]
+            std, clip, scale = float(np.std(v)), r["meta"][f"CH{c}_clip"], self.noise_scale[c]
+            codes[c] = r["raw"][c][0]
+            scaling[c] = r["raw"][c][1:]
+            st = self.status.get(c)
+            keys[c] = noise_key(st["dump"], scale) if st else f"?|{scale:g}"
+            valid[c] = not clip
+            chinfo[c] = {"std": std, "clip": clip, "scale": scale,
+                         "gen_on": bool(st and (st["params"]["gen1_on"] or st["params"]["gen2_on"]))}
+            new = noise.scale_for(std, scale, clip)
+            if new != scale:
+                sc.set_channel(c, scale=new)
+                self.noise_scale[c] = new
+                chinfo[c]["rescaled"] = new
+        self.noise_buf.add(codes, scaling, fs, keys, valid)
+        self.noise_t_rec = time.monotonic() - t0
+        f = self.noise_buf.f
+        msg = {"type": "noise", "f": [float(f"{x:.6g}") for x in f], "fs": fs, "t": time.time(),
+               "nwin": self.noise_nwin, "n_rec_target": n_rec,
+               "win_per_rec": [noise.windows_per_record(), noise.windows_per_record(nps=noise.NPS_HF)],
+               "nperseg": [noise.NPS_LF, noise.NPS_HF], "f_split": noise.F_SPLIT,
+               "t_rec": self.noise_t_rec, "ch": {}}
+        for c in noise.CHANNELS:
+            P, k = self.noise_buf.average(c, keys[c])
+            cal = self.vphi_cal.get(c)
+            vp = None
+            if cal:
+                vp = {k2: cal[k2] for k2 in ("VPhi_open", "err", "t", "source")}
+                vp["wp_match"] = bool(self.status.get(c)) and cal["wp"] == wp_key(self.status[c]["dump"])
+            msg["ch"][str(c)] = {**chinfo[c], "n_rec": k, "vphi": vp,
+                                 "psd": None if P is None else [float(f"{x:.4g}") for x in P]}
+        self.push(msg)
 
     def elec_thread(self):
         while True:
@@ -229,6 +358,15 @@ class App:
                 raise ValueError("finestra fuori da [0.005, 0.25] Phi0")
             self.vphi_hw = hw
             return {"type": "ok", "msg": f"finestra fit VPhi = +-{hw} Phi0"}
+        if cmd == "noise_cfg":
+            if "nwin" in m:
+                n = int(m["nwin"])
+                if not 2 <= n <= 1000:
+                    raise ValueError("finestre fra 2 e 1000")
+                self.noise_nwin = n
+            if "on" in m:
+                self.mode = "noise" if m["on"] else "vphi"
+            return self.info()
         if cmd == "corr50":
             self.corr50 = bool(m["on"])
             return self.info()
@@ -419,6 +557,14 @@ def main():
         # niente nuove acquisizioni; close() attende quella in corso (nessuna risposta pendente)
         app.running = False
         if app.scope:
+            if app.noise_saved is not None:
+                try:
+                    time.sleep(0.5)
+                    with app.scope.lock:   # attende l'acquisizione in corso
+                        pass
+                    app.noise_exit(app.scope)
+                except Exception as e:  # noqa: BLE001
+                    print(f"ripristino dello scope dopo il modo rumore non riuscito: {e!r}")
             app.scope.close()
 
 

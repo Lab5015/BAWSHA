@@ -23,6 +23,8 @@ ricavate da pochi punti, quindi approssimate.
 |---|---|
 | `squidctl/xxf1.py` | driver seriale: frame e checksum, dump `z8` decodificato, ADC, setter con verifica sul dump |
 | `squidctl/scope.py` | TBS2104B a 4 canali, sequenza singola, trasferimento binario, media hardware |
+| `squidctl/vphi.py` | analisi della curva V–Φ (VΦ al punto di lavoro, periodo) |
+| `squidctl/noise.py` | PSD di rumore (Welch a due risoluzioni) e buffer dei record su disco |
 | `webui/server.py` | server web (tornado) che legge i due strumenti e inoltra i comandi |
 | `webui/static/index.html` | pagina web: grafici tempo e XY, controlli per canale, impostazioni dell'oscilloscopio |
 | `tests/test_xxf1_offline.py` | test del protocollo sulle catture (senza hardware) |
@@ -141,3 +143,36 @@ PNG e CSV di ogni grafico salvano immagine e dati. L'analisi viene salvata anche
   L'errore su VΦ viene dal fit e non include l'incertezza su Φ0 e sul WP: è sottostimato di
   circa il 20% (larghezza del pull 1,18 sul toy MC).
 - Avvio della pagina direttamente in XY: `http://localhost:8765/?view=xy`.
+
+## Spettro di rumore (PSD)
+
+Il pulsante "rumore" mette l'oscilloscopio in modo rumore. In questo modo il server calcola per
+CH1-3 la PSD (`squidctl/noise.py`, `scipy.signal.welch`) e la pagina la mostra in tre pannelli,
+in V²/Hz oppure, con il flag "µΦ0/√Hz", come √S_V/|VΦ|. All'uscita dal modo rumore le impostazioni
+V-Φ dell'oscilloscopio vengono ripristinate.
+
+- Va spento il generatore del canale da misurare. Il pannello segnala se è acceso.
+- Campionamento: record da 200 000 punti a 100 µs/div, cioè 125 MS/s per 1,6 ms, con CH1-3 in AC
+  e scala automatica (≥ 1,3 σ/div).
+- Il TBS decima senza filtro antialiasing. Confrontata con un'acquisizione a 1 GS/s, la PSD a
+  125 MS/s coincide entro il 5 % fra 0,1 e 50 MHz (27/11/2026, ch2). A 12,5 MS/s il rumore
+  ripiegato alza la PSD del 10-15 %: per questo non si usano campionamenti lenti per il basso.
+- Banda 1 kHz – 50 MHz. Il limite in basso viene dalla durata del record, perché i record non
+  sono contigui. Sopra 20 MHz conta la banda dell'amplificatore XXF-1 ("Amp bandw." 20 MHz
+  sui tre canali).
+- Welch (Hann, sovrapposizione 50 %) con due finestre sugli stessi record:
+  - 2^17 punti = 1,05 ms (Δf 954 Hz, 2 per record) sotto 200 kHz;
+  - 2^12 punti = 33 µs (Δf 30,5 kHz, 96 per record) sopra.
+
+  Il campo "finestre" fissa il numero di finestre lunghe, quindi servono finestre/2 record.
+- Buffer su disco: `data/noise_buffer.npy` contiene i codici a 8 bit (n_record × 3 × 200 000),
+  `data/noise_buffer.json` scale e configurazioni. Si media solo sui record con la stessa
+  configurazione del canale (punto di lavoro, generatori, scala): se cambia qualcosa, lo spettro
+  riparte. Ogni record su 3 canali richiede ~7 s (VXI-11, 1 byte per punto), quindi 20 finestre
+  arrivano in ~70 s. Fino ad allora lo spettro è segnato come parziale.
+- VΦ per la conversione: l'ultimo fit V-Φ del canale (monitor acceso su quel canale) oppure, all'avvio,
+  l'ultimo `data/squid_state_*.json`. Se il punto di lavoro è cambiato dopo il fit, il pannello lo segnala.
+- Test con soluzione nota: `python tests/test_noise.py` (rumore bianco 2σ²/fs, potenza di una
+  riga sinusoidale, buffer circolare).
+- Riga a 49,45 MHz (~4 mV rms a vuoto su ch2) presente anche a 1 GS/s: è nel segnale, non è un
+  artefatto del campionamento.
