@@ -1,0 +1,446 @@
+2026-11-27 12:06:31.681	NOTE	inizio controllo automatico; punto 13 Rf@Amp: apertura menu
+2026-11-27 12:06:32.190	CLICK	Mode Palette	180,84	apri menu Rf@Amp
+2026-11-27 12:06:47.269	CLICK	Mode Palette	175,84	apri menu Rf@Amp
+2026-11-27 12:06:58.902	KEYS	{UP}{ENTER}	Rf@Amp -> 30.0 kOhm (atteso)
+2026-11-27 12:07:35.258	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:07:36.254	KEYS	{HOME}{ENTER}	Rf@Amp: prima voce (indice 0)
+2026-11-27 12:07:39.109	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:07:39.690	KEYS	{DOWN}{ENTER}	Rf@Amp: voce indice 1
+2026-11-27 12:07:42.503	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:07:43.085	KEYS	{DOWN}{ENTER}	Rf@Amp: voce indice 2
+2026-11-27 12:07:45.641	NOTE	Rf@Amp: fine ciclo, 2 voci, tornato alla prima
+2026-11-27 12:07:58.635	CLICK	Mode Palette	175,84	test: apri menu Rf@Amp
+2026-11-27 12:07:59.286	KEYS	{DOWN}	test: giu
+2026-11-27 12:08:21.382	KEYS	{ESC}	chiudi menu
+2026-11-27 12:08:22.246	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:08:23.030	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 3
+2026-11-27 12:08:40.466	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:08:41.204	KEYS	{HOME}{DOWN}{ENTER}	Rf@Amp: voce indice 1
+2026-11-27 12:08:44.014	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:08:44.762	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 2
+2026-11-27 12:08:47.555	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:08:48.338	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 3
+2026-11-27 12:08:51.118	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:08:51.956	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 4
+2026-11-27 12:08:54.749	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:08:55.591	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 5
+2026-11-27 12:08:58.392	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:08:59.265	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 6
+2026-11-27 12:09:02.092	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:02.997	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 7
+2026-11-27 12:09:05.783	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:06.737	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 8
+2026-11-27 12:09:09.517	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:10.487	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 9
+2026-11-27 12:09:13.271	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:14.269	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 10
+2026-11-27 12:09:17.063	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:18.097	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 11
+2026-11-27 12:09:20.883	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:21.940	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 12
+2026-11-27 12:09:24.732	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:25.836	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 13
+2026-11-27 12:09:28.630	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:29.755	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 14
+2026-11-27 12:09:32.540	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:33.699	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	Rf@Amp: voce indice 15
+2026-11-27 12:09:36.495	CLICK	Mode Palette	175,84	Rf@Amp: apri menu
+2026-11-27 12:09:37.182	KEYS	{HOME}{ENTER}	Rf@Amp: voce indice 0
+2026-11-27 12:09:40.010	CLICK	Mode Palette	175,143	peek menu
+2026-11-27 12:09:40.829	KEYS	{ESC}	chiudi menu
+2026-11-27 12:09:41.519	CLICK	Mode Palette	175,199	peek menu
+2026-11-27 12:09:42.299	KEYS	{ESC}	chiudi menu
+2026-11-27 12:09:42.997	CLICK	Mode Palette	175,314	peek menu
+2026-11-27 12:09:43.805	KEYS	{ESC}	chiudi menu
+2026-11-27 12:09:44.492	CLICK	Mode Palette	175,374	peek menu
+2026-11-27 12:09:45.292	KEYS	{ESC}	chiudi menu
+2026-11-27 12:09:45.999	CLICK	Mode Palette	365,143	peek menu
+2026-11-27 12:09:46.813	KEYS	{ESC}	chiudi menu
+2026-11-27 12:09:47.499	CLICK	Mode Palette	365,199	peek menu
+2026-11-27 12:09:48.280	KEYS	{ESC}	chiudi menu
+2026-11-27 12:09:48.980	CLICK	Mode Palette	365,314	peek menu
+2026-11-27 12:09:49.775	KEYS	{ESC}	chiudi menu
+2026-11-27 12:10:06.298	NOTE	punto 14
+2026-11-27 12:10:06.679	CLICK	Mode Palette	175,143	RfX@Amp: apri menu
+2026-11-27 12:10:07.410	KEYS	{HOME}{DOWN}{ENTER}	RfX@Amp: voce indice 1
+2026-11-27 12:10:10.226	CLICK	Mode Palette	175,143	RfX@Amp: apri menu
+2026-11-27 12:10:10.977	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	RfX@Amp: voce indice 2
+2026-11-27 12:10:13.787	CLICK	Mode Palette	175,143	RfX@Amp: apri menu
+2026-11-27 12:10:14.478	KEYS	{HOME}{ENTER}	RfX@Amp: voce indice 0
+2026-11-27 12:10:17.266	CLICK	Mode Palette	365,143	RfX@FLL: apri menu
+2026-11-27 12:10:18.015	KEYS	{HOME}{DOWN}{ENTER}	RfX@FLL: voce indice 1
+2026-11-27 12:10:20.820	CLICK	Mode Palette	365,143	RfX@FLL: apri menu
+2026-11-27 12:10:21.571	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	RfX@FLL: voce indice 2
+2026-11-27 12:10:24.365	CLICK	Mode Palette	365,143	RfX@FLL: apri menu
+2026-11-27 12:10:25.063	KEYS	{HOME}{ENTER}	RfX@FLL: voce indice 0
+2026-11-27 12:10:27.573	NOTE	punto 15
+2026-11-27 12:10:27.853	CLICK	Mode Palette	175,199	ExtFlux@Amp: apri menu
+2026-11-27 12:10:28.566	KEYS	{HOME}{DOWN}{ENTER}	ExtFlux@Amp: voce indice 1
+2026-11-27 12:10:31.370	CLICK	Mode Palette	175,199	ExtFlux@Amp: apri menu
+2026-11-27 12:10:32.117	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	ExtFlux@Amp: voce indice 2
+2026-11-27 12:10:34.894	CLICK	Mode Palette	175,199	ExtFlux@Amp: apri menu
+2026-11-27 12:10:35.676	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	ExtFlux@Amp: voce indice 3
+2026-11-27 12:10:38.476	CLICK	Mode Palette	175,199	ExtFlux@Amp: apri menu
+2026-11-27 12:10:39.165	KEYS	{HOME}{ENTER}	ExtFlux@Amp: voce indice 0
+2026-11-27 12:10:41.943	CLICK	Mode Palette	365,199	ExtFlux@FLL: apri menu
+2026-11-27 12:10:42.661	KEYS	{HOME}{DOWN}{ENTER}	ExtFlux@FLL: voce indice 1
+2026-11-27 12:10:45.439	CLICK	Mode Palette	365,199	ExtFlux@FLL: apri menu
+2026-11-27 12:10:46.187	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	ExtFlux@FLL: voce indice 2
+2026-11-27 12:10:48.970	CLICK	Mode Palette	365,199	ExtFlux@FLL: apri menu
+2026-11-27 12:10:49.737	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	ExtFlux@FLL: voce indice 3
+2026-11-27 12:10:52.539	CLICK	Mode Palette	365,199	ExtFlux@FLL: apri menu
+2026-11-27 12:10:53.225	KEYS	{HOME}{ENTER}	ExtFlux@FLL: voce indice 0
+2026-11-27 12:10:55.740	NOTE	punto 16
+2026-11-27 12:10:56.035	CLICK	Mode Palette	240,250	InputTerm@Amp: interruttore (1)
+2026-11-27 12:10:58.812	CLICK	Mode Palette	240,250	InputTerm@Amp: interruttore (2, ripristino)
+2026-11-27 12:11:01.586	CLICK	Mode Palette	420,250	InputTerm@FLL: interruttore (1)
+2026-11-27 12:11:04.406	CLICK	Mode Palette	420,250	InputTerm@FLL: interruttore (2, ripristino)
+2026-11-27 12:11:06.916	NOTE	punto 17
+2026-11-27 12:11:07.197	CLICK	Mode Palette	175,314	AmpGain: apri menu
+2026-11-27 12:11:07.900	KEYS	{HOME}{ENTER}	AmpGain: voce indice 0
+2026-11-27 12:11:10.702	CLICK	Mode Palette	175,314	AmpGain: apri menu
+2026-11-27 12:11:11.435	KEYS	{HOME}{DOWN}{ENTER}	AmpGain: voce indice 1
+2026-11-27 12:11:14.239	CLICK	Mode Palette	175,314	AmpGain: apri menu
+2026-11-27 12:11:14.986	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	AmpGain: voce indice 2
+2026-11-27 12:11:17.768	CLICK	Mode Palette	175,314	AmpGain: apri menu
+2026-11-27 12:11:18.547	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	AmpGain: voce indice 3
+2026-11-27 12:11:21.338	CLICK	Mode Palette	175,314	AmpGain: apri menu
+2026-11-27 12:11:22.113	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	AmpGain: voce indice 3
+2026-11-27 12:11:24.637	NOTE	punto 18
+2026-11-27 12:11:24.945	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:25.646	KEYS	{HOME}{ENTER}	AmpBandwidth: voce indice 0
+2026-11-27 12:11:28.429	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:29.148	KEYS	{HOME}{DOWN}{ENTER}	AmpBandwidth: voce indice 1
+2026-11-27 12:11:31.943	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:32.695	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	AmpBandwidth: voce indice 2
+2026-11-27 12:11:35.500	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:36.282	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	AmpBandwidth: voce indice 3
+2026-11-27 12:11:39.076	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:39.904	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	AmpBandwidth: voce indice 4
+2026-11-27 12:11:42.683	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:43.539	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	AmpBandwidth: voce indice 5
+2026-11-27 12:11:46.333	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:47.221	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	AmpBandwidth: voce indice 6
+2026-11-27 12:11:50.028	CLICK	Mode Palette	175,374	AmpBandwidth: apri menu
+2026-11-27 12:11:50.869	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	AmpBandwidth: voce indice 5
+2026-11-27 12:12:09.025	NOTE	punto 19
+2026-11-27 12:12:09.416	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:10.149	KEYS	{HOME}{DOWN}{ENTER}	GBP: voce indice 1
+2026-11-27 12:12:12.941	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:13.684	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	GBP: voce indice 2
+2026-11-27 12:12:16.471	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:17.257	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 3
+2026-11-27 12:12:20.049	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:20.878	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 4
+2026-11-27 12:12:23.683	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:24.522	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 5
+2026-11-27 12:12:27.317	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:28.192	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 6
+2026-11-27 12:12:30.976	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:31.886	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 7
+2026-11-27 12:12:34.683	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:35.619	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 8
+2026-11-27 12:12:38.409	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:39.377	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 9
+2026-11-27 12:12:42.158	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:43.155	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 10
+2026-11-27 12:12:45.966	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:46.997	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 11
+2026-11-27 12:12:49.801	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:50.860	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 12
+2026-11-27 12:12:53.641	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:54.730	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 13
+2026-11-27 12:12:57.529	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:12:58.662	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 14
+2026-11-27 12:13:01.457	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:13:02.617	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 15
+2026-11-27 12:13:05.420	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:13:06.611	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 16
+2026-11-27 12:13:09.395	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:13:10.612	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 17
+2026-11-27 12:13:13.406	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:13:14.657	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 18
+2026-11-27 12:13:17.442	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:13:18.725	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	GBP: voce indice 19
+2026-11-27 12:13:21.516	CLICK	Mode Palette	365,314	GBP: apri menu
+2026-11-27 12:13:22.191	KEYS	{HOME}{ENTER}	GBP: voce indice 0
+2026-11-27 12:13:24.718	NOTE	punto 20
+2026-11-27 12:13:25.006	CLICK	Mode Palette	240,426	AmpGain segno: interruttore (1)
+2026-11-27 12:13:27.796	CLICK	Mode Palette	240,426	AmpGain segno: interruttore (2, ripristino)
+2026-11-27 12:13:30.604	CLICK	Mode Palette	420,426	SQUID gain segno: interruttore (1)
+2026-11-27 12:13:33.387	CLICK	Mode Palette	420,426	SQUID gain segno: interruttore (2, ripristino)
+2026-11-27 12:13:35.927	NOTE	punto 21
+2026-11-27 12:13:36.209	CLICK	Hardware Palette	196,221	Out Coupling: interruttore (1)
+2026-11-27 12:13:38.987	CLICK	Hardware Palette	196,221	Out Coupling: interruttore (2, ripristino)
+2026-11-27 12:13:41.510	NOTE	punto 22
+2026-11-27 12:13:41.784	CLICK	Hardware Palette	196,292	Ext Flux Termination: interruttore (1)
+2026-11-27 12:13:44.546	CLICK	Hardware Palette	196,292	Ext Flux Termination: interruttore (2, ripristino)
+2026-11-27 12:13:47.332	CLICK	Hardware Palette	196,361	Integrator Reset: interruttore (1)
+2026-11-27 12:13:50.081	CLICK	Hardware Palette	196,361	Integrator Reset: interruttore (2, ripristino)
+2026-11-27 12:13:52.862	CLICK	Hardware Palette	196,431	Line Shunt: interruttore (1)
+2026-11-27 12:13:55.628	CLICK	Hardware Palette	196,431	Line Shunt: interruttore (2, ripristino)
+2026-11-27 12:13:58.401	CLICK	Hardware Palette	196,86	Io Adjust: interruttore (1)
+2026-11-27 12:14:01.184	CLICK	Hardware Palette	196,86	Io Adjust: interruttore (2, ripristino)
+2026-11-27 12:14:04.012	CLICK	Hardware Palette	284,323	peek menu
+2026-11-27 12:14:04.843	KEYS	{ESC}	chiudi menu
+2026-11-27 12:14:16.400	NOTE	punto 23
+2026-11-27 12:14:16.876	CLICK	Hardware Palette	284,323	Digital Aux: apri menu
+2026-11-27 12:14:17.619	KEYS	{HOME}{DOWN}{ENTER}	Digital Aux: voce indice 1
+2026-11-27 12:14:20.398	CLICK	Hardware Palette	284,323	Digital Aux: apri menu
+2026-11-27 12:14:21.150	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	Digital Aux: voce indice 2
+2026-11-27 12:14:23.964	CLICK	Hardware Palette	284,323	Digital Aux: apri menu
+2026-11-27 12:14:24.661	KEYS	{HOME}{ENTER}	Digital Aux: voce indice 0
+2026-11-27 12:14:27.452	CLICK	Hardware Palette	316,370	Source Mode: interruttore (1)
+2026-11-27 12:14:30.251	CLICK	Hardware Palette	316,370	Source Mode: interruttore (2, ripristino)
+2026-11-27 12:14:32.764	NOTE	sblocco offset
+2026-11-27 12:14:33.058	CLICK	Hardware Palette	73,347	Unlock Offs.
+2026-11-27 12:14:43.534	CLICK	Hardware Palette	365,337	dialogo Source Mode: Leave Unchanged
+2026-11-27 12:14:52.331	NOTE	Source Mode non cambiato (richiede DIP switch)
+2026-11-27 12:14:52.729	CLICK	Hardware Palette	73,347	Unlock Offs.
+2026-11-27 12:15:13.785	NOTE	punto 25
+2026-11-27 12:15:14.152	CLICK	Hardware Palette	540,81	Vo: campo
+2026-11-27 12:15:14.556	KEYS	^a	Vo: seleziona tutto
+2026-11-27 12:15:14.790	KEYS	0{ENTER}	Vo = 0
+2026-11-27 12:15:27.850	CLICK	Hardware Palette	535,81	Vo: doppio click
+2026-11-27 12:15:28.410	KEYS	0	Vo: digita 0
+2026-11-27 12:15:28.789	KEYS	{ENTER}	Vo = 0 (invio)
+2026-11-27 12:15:44.147	CLICK	Hardware Palette	535,81	Vo: doppio click sul campo
+2026-11-27 12:15:44.629	KEYS	1{ENTER}	Vo = 1
+2026-11-27 12:15:47.537	CLICK	Hardware Palette	535,81	Vo: doppio click sul campo
+2026-11-27 12:15:48.036	KEYS	2{ENTER}	Vo = 2
+2026-11-27 12:15:50.907	CLICK	Hardware Palette	535,81	Vo: doppio click sul campo
+2026-11-27 12:15:51.529	KEYS	-4.15{ENTER}	Vo = -4.15
+2026-11-27 12:15:54.050	NOTE	punto 26
+2026-11-27 12:15:54.411	CLICK	Hardware Palette	285,87	IoTC: doppio click sul campo
+2026-11-27 12:15:54.911	KEYS	0{ENTER}	IoTC = 0
+2026-11-27 12:15:57.799	CLICK	Hardware Palette	285,87	IoTC: doppio click sul campo
+2026-11-27 12:15:58.282	KEYS	1{ENTER}	IoTC = 1
+2026-11-27 12:16:01.168	CLICK	Hardware Palette	285,87	IoTC: doppio click sul campo
+2026-11-27 12:16:01.810	KEYS	-1.543{ENTER}	IoTC = -1.543
+2026-11-27 12:16:04.721	CLICK	Hardware Palette	285,141	VoTC: doppio click sul campo
+2026-11-27 12:16:05.215	KEYS	0{ENTER}	VoTC = 0
+2026-11-27 12:16:08.087	CLICK	Hardware Palette	285,141	VoTC: doppio click sul campo
+2026-11-27 12:16:08.583	KEYS	1{ENTER}	VoTC = 1
+2026-11-27 12:16:11.477	CLICK	Hardware Palette	285,141	VoTC: doppio click sul campo
+2026-11-27 12:16:12.037	KEYS	-65{ENTER}	VoTC = -65
+2026-11-27 12:16:14.980	CLICK	Hardware Palette	285,201	AC gain: doppio click sul campo
+2026-11-27 12:16:15.480	KEYS	0{ENTER}	AC gain = 0
+2026-11-27 12:16:18.366	CLICK	Hardware Palette	285,201	AC gain: doppio click sul campo
+2026-11-27 12:16:18.854	KEYS	1{ENTER}	AC gain = 1
+2026-11-27 12:16:21.724	CLICK	Hardware Palette	285,201	AC gain: doppio click sul campo
+2026-11-27 12:16:22.347	KEYS	-0.68{ENTER}	AC gain = -0.68
+2026-11-27 12:16:24.857	NOTE	punto 24
+2026-11-27 12:16:25.121	CLICK	Hardware Palette	378,181	Unlock Io
+2026-11-27 12:16:37.418	CLICK	Hardware Palette	365,307	dialogo Unlock Io: leave unchanged
+2026-11-27 12:16:38.949	NOTE	Io saltato (avviso di SQUIDViewer)
+2026-11-27 12:16:39.244	CLICK	Hardware Palette	73,347	Unlock Offs. (ri-blocca)
+2026-11-27 12:16:54.491	CLICK	Generator Palette	292,99	peek menu
+2026-11-27 12:16:55.316	KEYS	{ESC}	chiudi menu
+2026-11-27 12:16:56.000	CLICK	Generator Palette	292,239	peek menu
+2026-11-27 12:16:56.815	KEYS	{ESC}	chiudi menu
+2026-11-27 12:16:57.503	CLICK	Generator Palette	292,284	peek menu
+2026-11-27 12:16:58.316	KEYS	{ESC}	chiudi menu
+2026-11-27 12:16:59.005	CLICK	Generator Palette	292,328	peek menu
+2026-11-27 12:16:59.795	KEYS	{ESC}	chiudi menu
+2026-11-27 12:17:00.486	CLICK	Generator Palette	419,99	peek menu
+2026-11-27 12:17:01.271	KEYS	{ESC}	chiudi menu
+2026-11-27 12:17:13.598	NOTE	punto 29
+2026-11-27 12:17:14.106	CLICK	Generator Palette	162,99	Base Frequency: doppio click sul campo
+2026-11-27 12:17:14.626	KEYS	10{ENTER}	Base Frequency = 10
+2026-11-27 12:17:17.553	CLICK	Generator Palette	162,99	Base Frequency: doppio click sul campo
+2026-11-27 12:17:18.092	KEYS	20{ENTER}	Base Frequency = 20
+2026-11-27 12:17:20.968	CLICK	Generator Palette	162,99	Base Frequency: doppio click sul campo
+2026-11-27 12:17:21.609	KEYS	22.131{ENTER}	Base Frequency = 22.131
+2026-11-27 12:17:24.121	NOTE	punto 31
+2026-11-27 12:17:24.512	CLICK	Generator Palette	292,156	G1 pp: doppio click sul campo
+2026-11-27 12:17:25.000	KEYS	0{ENTER}	G1 pp = 0
+2026-11-27 12:17:27.938	CLICK	Generator Palette	292,156	G1 pp: doppio click sul campo
+2026-11-27 12:17:28.464	KEYS	10{ENTER}	G1 pp = 10
+2026-11-27 12:17:31.373	CLICK	Generator Palette	292,156	G1 pp: doppio click sul campo
+2026-11-27 12:17:31.907	KEYS	20{ENTER}	G1 pp = 20
+2026-11-27 12:17:34.422	NOTE	punto 30
+2026-11-27 12:17:34.686	CLICK	Generator Palette	292,99	G1 source: apri menu
+2026-11-27 12:17:35.517	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 source: voce indice 4
+2026-11-27 12:17:55.790	NOTE	G source: la voce Pho e disabilitata; indici selezionabili 0..4 = Ib, Vb, Phib, I, PhiX
+2026-11-27 12:17:56.152	CLICK	Generator Palette	292,99	G1 source: apri menu
+2026-11-27 12:17:56.849	KEYS	{HOME}{ENTER}	G1 source: voce indice 0
+2026-11-27 12:17:59.633	CLICK	Generator Palette	292,99	G1 source: apri menu
+2026-11-27 12:18:00.364	KEYS	{HOME}{DOWN}{ENTER}	G1 source: voce indice 1
+2026-11-27 12:18:03.140	CLICK	Generator Palette	292,99	G1 source: apri menu
+2026-11-27 12:18:03.875	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	G1 source: voce indice 2
+2026-11-27 12:18:06.669	CLICK	Generator Palette	292,99	G1 source: apri menu
+2026-11-27 12:18:07.465	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	G1 source: voce indice 3
+2026-11-27 12:18:10.240	CLICK	Generator Palette	292,99	G1 source: apri menu
+2026-11-27 12:18:11.050	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 source: voce indice 4
+2026-11-27 12:18:13.842	CLICK	Generator Palette	292,99	G1 source: apri menu
+2026-11-27 12:18:14.594	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	G1 source: voce indice 2
+2026-11-27 12:18:17.120	NOTE	punto 32
+2026-11-27 12:18:17.394	CLICK	Generator Palette	292,239	G1 waveform: apri menu
+2026-11-27 12:18:18.123	KEYS	{HOME}{DOWN}{ENTER}	G1 waveform: voce indice 1
+2026-11-27 12:18:20.909	CLICK	Generator Palette	292,239	G1 waveform: apri menu
+2026-11-27 12:18:21.659	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	G1 waveform: voce indice 2
+2026-11-27 12:18:24.443	CLICK	Generator Palette	292,239	G1 waveform: apri menu
+2026-11-27 12:18:25.229	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	G1 waveform: voce indice 3
+2026-11-27 12:18:28.007	CLICK	Generator Palette	292,239	G1 waveform: apri menu
+2026-11-27 12:18:28.831	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 waveform: voce indice 4
+2026-11-27 12:18:31.617	CLICK	Generator Palette	292,239	G1 waveform: apri menu
+2026-11-27 12:18:32.465	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 waveform: voce indice 5
+2026-11-27 12:18:35.244	CLICK	Generator Palette	292,239	G1 waveform: apri menu
+2026-11-27 12:18:35.937	KEYS	{HOME}{ENTER}	G1 waveform: voce indice 0
+2026-11-27 12:18:38.455	NOTE	punto 33
+2026-11-27 12:18:38.751	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:18:39.467	KEYS	{HOME}{DOWN}{ENTER}	G1 freq divider: voce indice 1
+2026-11-27 12:18:42.267	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:18:43.017	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 2
+2026-11-27 12:18:45.803	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:18:46.584	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 3
+2026-11-27 12:18:49.364	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:18:50.172	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 4
+2026-11-27 12:18:52.975	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:18:53.823	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 5
+2026-11-27 12:18:56.637	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:18:57.523	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 6
+2026-11-27 12:19:00.282	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:19:01.191	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 7
+2026-11-27 12:19:03.976	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:19:04.915	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 8
+2026-11-27 12:19:07.706	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:19:08.674	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 9
+2026-11-27 12:19:11.461	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:19:12.460	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G1 freq divider: voce indice 10
+2026-11-27 12:19:15.254	CLICK	Generator Palette	292,284	G1 freq divider: apri menu
+2026-11-27 12:19:15.942	KEYS	{HOME}{ENTER}	G1 freq divider: voce indice 0
+2026-11-27 12:19:18.737	CLICK	Generator Palette	292,328	G1 phase shift: apri menu
+2026-11-27 12:19:19.456	KEYS	{HOME}{DOWN}{ENTER}	G1 phase shift: voce indice 1
+2026-11-27 12:19:22.237	CLICK	Generator Palette	292,328	G1 phase shift: apri menu
+2026-11-27 12:19:22.975	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	G1 phase shift: voce indice 2
+2026-11-27 12:19:25.768	CLICK	Generator Palette	292,328	G1 phase shift: apri menu
+2026-11-27 12:19:26.546	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	G1 phase shift: voce indice 3
+2026-11-27 12:19:29.334	CLICK	Generator Palette	292,328	G1 phase shift: apri menu
+2026-11-27 12:19:30.019	KEYS	{HOME}{ENTER}	G1 phase shift: voce indice 0
+2026-11-27 12:19:32.822	CLICK	Generator Palette	292,371	G1 offset 1/2pp: interruttore (1)
+2026-11-27 12:19:35.584	CLICK	Generator Palette	292,371	G1 offset 1/2pp: interruttore (2, ripristino)
+2026-11-27 12:19:38.378	CLICK	Generator Palette	267,415	G1 ON
+2026-11-27 12:19:41.496	NOTE	punto 35
+2026-11-27 12:19:41.759	CLICK	Generator Palette	317,415	Monitor: interruttore (1)
+2026-11-27 12:19:44.534	CLICK	Generator Palette	317,415	Monitor: interruttore (2, ripristino)
+2026-11-27 12:19:47.313	CLICK	Generator Palette	267,415	G1 OFF
+2026-11-27 12:19:50.739	CLICK	Generator Palette	292,156	G1 pp: doppio click sul campo
+2026-11-27 12:19:51.363	KEYS	149.8{ENTER}	G1 pp = 149.8
+2026-11-27 12:20:05.278	NOTE	punto 34
+2026-11-27 12:20:05.653	CLICK	Generator Palette	419,99	G2 source: apri menu
+2026-11-27 12:20:06.385	KEYS	{HOME}{DOWN}{ENTER}	G2 source: voce indice 1
+2026-11-27 12:20:09.201	CLICK	Generator Palette	419,99	G2 source: apri menu
+2026-11-27 12:20:09.948	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	G2 source: voce indice 2
+2026-11-27 12:20:12.738	CLICK	Generator Palette	419,99	G2 source: apri menu
+2026-11-27 12:20:13.518	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	G2 source: voce indice 3
+2026-11-27 12:20:16.298	CLICK	Generator Palette	419,99	G2 source: apri menu
+2026-11-27 12:20:17.113	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G2 source: voce indice 4
+2026-11-27 12:20:19.892	CLICK	Generator Palette	419,99	G2 source: apri menu
+2026-11-27 12:20:20.571	KEYS	{HOME}{ENTER}	G2 source: voce indice 0
+2026-11-27 12:20:23.470	CLICK	Generator Palette	419,156	G2 pp: doppio click sul campo
+2026-11-27 12:20:23.956	KEYS	0{ENTER}	G2 pp = 0
+2026-11-27 12:20:26.844	CLICK	Generator Palette	419,156	G2 pp: doppio click sul campo
+2026-11-27 12:20:27.375	KEYS	10{ENTER}	G2 pp = 10
+2026-11-27 12:20:30.255	CLICK	Generator Palette	419,156	G2 pp: doppio click sul campo
+2026-11-27 12:20:30.757	KEYS	1{ENTER}	G2 pp = 1
+2026-11-27 12:20:33.534	CLICK	Generator Palette	419,239	G2 waveform: apri menu
+2026-11-27 12:20:34.253	KEYS	{HOME}{DOWN}{ENTER}	G2 waveform: voce indice 1
+2026-11-27 12:20:37.049	CLICK	Generator Palette	419,239	G2 waveform: apri menu
+2026-11-27 12:20:37.799	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	G2 waveform: voce indice 2
+2026-11-27 12:20:40.578	CLICK	Generator Palette	419,239	G2 waveform: apri menu
+2026-11-27 12:20:41.357	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	G2 waveform: voce indice 3
+2026-11-27 12:20:44.140	CLICK	Generator Palette	419,239	G2 waveform: apri menu
+2026-11-27 12:20:44.950	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G2 waveform: voce indice 4
+2026-11-27 12:20:47.708	CLICK	Generator Palette	419,239	G2 waveform: apri menu
+2026-11-27 12:20:48.552	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{DOWN}{DOWN}{ENTER}	G2 waveform: voce indice 5
+2026-11-27 12:20:51.357	CLICK	Generator Palette	419,239	G2 waveform: apri menu
+2026-11-27 12:20:52.055	KEYS	{HOME}{ENTER}	G2 waveform: voce indice 0
+2026-11-27 12:20:54.848	CLICK	Generator Palette	419,415	G2 ON/OFF (pp 1 uA su Ib): interruttore (1)
+2026-11-27 12:20:58.121	CLICK	Generator Palette	419,415	G2 ON/OFF (pp 1 uA su Ib): interruttore (2, ripristino)
+2026-11-27 12:21:01.526	CLICK	Generator Palette	419,156	G2 pp: doppio click sul campo
+2026-11-27 12:21:02.118	KEYS	0.01{ENTER}	G2 pp = 0.01
+2026-11-27 12:21:05.019	CLICK	SQUID Viewer v3	129,46	menu Windows
+2026-11-27 12:21:13.347	CLICK	SQUID Viewer v3	170,356	menu Windows > Overload Palette
+2026-11-27 12:21:27.224	NOTE	punto 28
+2026-11-27 12:21:27.709	CLICK	Overload Palette	300,103	OVL thresh: doppio click sul campo
+2026-11-27 12:21:28.194	KEYS	5{ENTER}	OVL thresh = 5
+2026-11-27 12:21:31.123	CLICK	Overload Palette	300,103	OVL thresh: doppio click sul campo
+2026-11-27 12:21:31.622	KEYS	2{ENTER}	OVL thresh = 2
+2026-11-27 12:21:34.491	CLICK	Overload Palette	300,103	OVL thresh: doppio click sul campo
+2026-11-27 12:21:35.017	KEYS	10{ENTER}	OVL thresh = 10
+2026-11-27 12:21:37.920	CLICK	Overload Palette	300,158	AR thresh: doppio click sul campo
+2026-11-27 12:21:38.405	KEYS	5{ENTER}	AR thresh = 5
+2026-11-27 12:21:41.307	CLICK	Overload Palette	300,158	AR thresh: doppio click sul campo
+2026-11-27 12:21:41.804	KEYS	2{ENTER}	AR thresh = 2
+2026-11-27 12:21:44.724	CLICK	Overload Palette	300,158	AR thresh: doppio click sul campo
+2026-11-27 12:21:45.236	KEYS	10{ENTER}	AR thresh = 10
+2026-11-27 12:21:48.126	CLICK	Overload Palette	300,213	DFC thresh: doppio click sul campo
+2026-11-27 12:21:48.622	KEYS	5{ENTER}	DFC thresh = 5
+2026-11-27 12:21:51.522	CLICK	Overload Palette	300,213	DFC thresh: doppio click sul campo
+2026-11-27 12:21:52.008	KEYS	2{ENTER}	DFC thresh = 2
+2026-11-27 12:21:54.890	CLICK	Overload Palette	300,213	DFC thresh: doppio click sul campo
+2026-11-27 12:21:55.407	KEYS	10{ENTER}	DFC thresh = 10
+2026-11-27 12:21:58.296	CLICK	Overload Palette	165,213	DFC step: doppio click sul campo
+2026-11-27 12:21:58.843	KEYS	0.5{ENTER}	DFC step = 0.5
+2026-11-27 12:22:01.729	CLICK	Overload Palette	165,213	DFC step: doppio click sul campo
+2026-11-27 12:22:02.211	KEYS	2{ENTER}	DFC step = 2
+2026-11-27 12:22:05.112	CLICK	Overload Palette	165,213	DFC step: doppio click sul campo
+2026-11-27 12:22:05.687	KEYS	0.99{ENTER}	DFC step = 0.99
+2026-11-27 12:22:08.575	CLICK	Overload Palette	165,75	peek menu
+2026-11-27 12:22:09.373	KEYS	{ESC}	chiudi menu
+2026-11-27 12:22:19.268	NOTE	punto 27
+2026-11-27 12:22:19.637	CLICK	Overload Palette	165,75	Ovl Mode: apri menu
+2026-11-27 12:22:20.383	KEYS	{HOME}{DOWN}{ENTER}	Ovl Mode: voce indice 1
+2026-11-27 12:22:23.181	CLICK	Overload Palette	165,75	Ovl Mode: apri menu
+2026-11-27 12:22:23.928	KEYS	{HOME}{DOWN}{DOWN}{ENTER}	Ovl Mode: voce indice 2
+2026-11-27 12:22:26.724	CLICK	Overload Palette	165,75	Ovl Mode: apri menu
+2026-11-27 12:22:27.517	KEYS	{HOME}{DOWN}{DOWN}{DOWN}{ENTER}	Ovl Mode: voce indice 3
+2026-11-27 12:22:30.287	CLICK	Overload Palette	165,75	Ovl Mode: apri menu
+2026-11-27 12:22:30.988	KEYS	{HOME}{ENTER}	Ovl Mode: voce indice 0
+2026-11-27 12:22:33.791	CLICK	Overload Palette	447,270	Read Counter
+2026-11-27 12:22:37.063	CLICK	Overload Palette	328,270	Clear Counter
+2026-11-27 12:22:40.381	CLICK	SQUID Viewer v3	129,46	menu Windows
+2026-11-27 12:22:41.474	CLICK	SQUID Viewer v3	166,326	menu Windows > Heater Palette
+2026-11-27 12:22:57.616	CLICK	SQUID Viewer v3	300,16	attiva finestra principale
+2026-11-27 12:22:58.433	CLICK	SQUID Viewer v3	129,46	menu Windows
+2026-11-27 12:22:59.615	CLICK	SQUID Viewer v3	166,326	menu Windows > Heater Palette
+2026-11-27 12:23:14.201	CLICK	SQUID Viewer v3	129,46	menu Windows
+2026-11-27 12:23:15.379	CLICK	SQUID Viewer v3	162,308	menu Windows > Heater Palette
+2026-11-27 12:23:29.600	NOTE	punto 36 (solo Heating Time; PWM, Junction Heater e Heat non toccati)
+2026-11-27 12:23:30.082	CLICK	Heater Palette	175,79	Heating Time: doppio click sul campo
+2026-11-27 12:23:30.631	KEYS	0.2{ENTER}	Heating Time = 0.2
+2026-11-27 12:23:33.537	CLICK	Heater Palette	175,79	Heating Time: doppio click sul campo
+2026-11-27 12:23:34.080	KEYS	0.5{ENTER}	Heating Time = 0.5
+2026-11-27 12:23:36.965	CLICK	Heater Palette	175,79	Heating Time: doppio click sul campo
+2026-11-27 12:23:37.524	KEYS	0.1{ENTER}	Heating Time = 0.1
+2026-11-27 12:23:40.045	NOTE	punto 37
+2026-11-27 12:23:40.323	CLICK	Heater Palette	355,88	Heater auto: Bias OFF: interruttore (1)
+2026-11-27 12:23:43.096	CLICK	Heater Palette	355,88	Heater auto: Bias OFF: interruttore (2, ripristino)
+2026-11-27 12:23:45.876	CLICK	Heater Palette	355,135	Heater auto: Other Signals OFF: interruttore (1)
+2026-11-27 12:23:48.644	CLICK	Heater Palette	355,135	Heater auto: Other Signals OFF: interruttore (2, ripristino)
+2026-11-27 12:23:51.428	CLICK	Heater Palette	355,182	Heater auto: JJ Voltage Limit OFF: interruttore (1)
+2026-11-27 12:23:54.197	CLICK	Heater Palette	355,182	Heater auto: JJ Voltage Limit OFF: interruttore (2, ripristino)
+2026-11-27 12:23:56.979	CLICK	Heater Palette	355,235	Heater auto: Amp Mode: interruttore (1)
+2026-11-27 12:23:59.751	CLICK	Heater Palette	355,235	Heater auto: Amp Mode: interruttore (2, ripristino)
+2026-11-27 12:24:02.677	CLICK	Heater Palette	362,281	Heater Wait: doppio click sul campo
+2026-11-27 12:24:03.163	KEYS	2{ENTER}	Heater Wait = 2
+2026-11-27 12:24:06.056	CLICK	Heater Palette	362,281	Heater Wait: doppio click sul campo
+2026-11-27 12:24:06.539	KEYS	1{ENTER}	Heater Wait = 1
+2026-11-27 12:24:19.842	NOTE	punto 38
+2026-11-27 12:24:20.146	CLICK	Bias Palette	52,77	Bias: canale: apri menu
+2026-11-27 12:24:20.869	KEYS	{HOME}{DOWN}{ENTER}	Bias: canale: voce indice 1
+2026-11-27 12:24:22.649	CLICK	Source Palette	54,76	Source: canale: apri menu
+2026-11-27 12:24:23.361	KEYS	{HOME}{DOWN}{ENTER}	Source: canale: voce indice 1
+2026-11-27 12:24:37.784	NOTE	canale 2: valori prima della prova Phib=-5.84 I=27.031
+2026-11-27 12:24:38.287	CLICK	Bias Palette	424,80	CH2 Phib: doppio click sul campo
+2026-11-27 12:24:38.802	KEYS	10{ENTER}	CH2 Phib = 10
+2026-11-27 12:24:41.743	CLICK	Bias Palette	424,80	CH2 Phib: doppio click sul campo
+2026-11-27 12:24:42.365	KEYS	-5.84{ENTER}	CH2 Phib = -5.84
+2026-11-27 12:24:45.290	CLICK	Source Palette	177,76	CH2 I: doppio click sul campo
+2026-11-27 12:24:45.819	KEYS	10{ENTER}	CH2 I = 10
+2026-11-27 12:24:48.705	CLICK	Source Palette	177,76	CH2 I: doppio click sul campo
+2026-11-27 12:24:49.347	KEYS	27.031{ENTER}	CH2 I = 27.031
+2026-11-27 12:24:52.161	CLICK	Bias Palette	52,77	Bias: canale: apri menu
+2026-11-27 12:24:52.834	KEYS	{HOME}{ENTER}	Bias: canale: voce indice 0
+2026-11-27 12:24:54.364	NOTE	fine controllo automatico

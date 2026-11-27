@@ -1,0 +1,7 @@
+# gia' coperte da ../requirements.txt di BAWSHA, tranne tornado (arriva con jupyterlab)
+numpy
+h5py
+pyserial==3.5
+PyVISA==1.11.3
+PyVISA-py==0.5.2
+tornado>=6

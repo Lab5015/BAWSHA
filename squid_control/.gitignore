@@ -1,0 +1,5 @@
+# dati prodotti dall'interfaccia (snapshot .h5, actions.log): restano locali
+data/
+*.h5
+*.pcap
+__pycache__/

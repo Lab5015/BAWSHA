@@ -1,0 +1,187 @@
+[System Setup]
+>="Text Start
+
+Date_Time:	11-11-26_10-56-32
+SQUID Viewer:	v3.3.22
+Channels in system:	3
+
+Channel number:	1	2	3
+Firmware version:	0.17	0.17	0.17
+Board ID:	1005-XXF-1-20MHz	1005-XXF-1-20MHz	1005-XXF-1-20MHz
+Case ID/Board#:	711/1309	711/1310	711/1311
+Bias
+Ib:	9.55	9.17	12.21
+Ib Range:	n/a	n/a	n/a
+Vb:	105.05	135.77	140.34
+Phib:	-11.98	10.77	-27.06
+Phib disconnected:	OFF	OFF	OFF
+Phio:	n/a	n/a	n/a
+Ib to zero:	OFF	OFF	OFF
+Vb to zero:	OFF	OFF	OFF
+Phib to zero:	OFF	OFF	OFF
+Phio to zero:	n/a	n/a	n/a
+Bias Mode:	n/a	n/a	n/a
+fb:	n/a	n/a	n/a
+Auto Vb mode:	n/a	n/a	n/a
+Aux Sources
+I:	40.85	27.03	38.07
+I range:	LOW	LOW	LOW
+PhiX/Cal.Pulse:	5.99	9.58	6.58
+PhiX disconnect:	ON	ON	ON
+I on/off:	OFF	OFF	OFF
+PhiX on/off:	OFF	OFF	OFF
+Pulse duration:	25.05	25.05	25.05
+Time between Pulses:	0.10	0.10	0.10
+Int. Reset @ Pulse:	OFF	OFF	OFF	
+Pulse mode:	OFF	OFF	OFF
+Bandwidth:	n/a	n/a	n/a
+Fast settling:	n/a	n/a	n/a
+RL:	50.0	0.0	0.0
+Mode
+Mode:	AMP	AMP	AMP
+Rf Amp:	OFF	OFF	OFF
+Rf FLL:	10.0 kOhm	10.0 kOhm	10.0 kOhm
+RfX Amp:	OFF	OFF	OFF
+RfX FLL:	OFF	OFF	OFF
+Ext. Flux Amp:	OFF	OFF	OFF
+Ext. Flux FLL:	OFF	OFF	OFF
+Input termin. Amp:	ON	ON	ON
+Input termin. FLL:	ON	ON	ON
+Amp gain:	2000	2000	2000
+Amp Bandw:	20 MHz	20 MHz	20 MHz
+Gain Bandw. Prod.:	0.23 GHz	0.23 GHz	0.23 GHz
+Amp gain:	+	+	+
+SQUID gain:	+	+	+
+Amp BW mode:	n/a	n/a	n/a
+Integrator mode:	n/a	n/a	n/a
+Hardware
+Io adjust:	OFF	OFF	OFF
+SQUID Dummy:	OFF	OFF	OFF
+Out Coupling:	DC	DC	DC
+Ext. flux termination:	OFF	OFF	OFF
+Integrator Reset:	OFF	OFF	OFF
+Line shunt:	ON	ON	ON
+IoTC:	-1.54	-2.33	-1.58
+VoTC:	-64.98	-86.97	-44.46
+AC gain:	-0.68	0.49	0.78
+Digital AUX:	OFF	OFF	OFF
+Source mode:	normal	normal	normal
+Io:	6.50	7.08	7.12
+Vo:	-4.15	14.53	2.08
+Auto Vbo:	n/a	n/a	n/a
+Rf*:	n/a	n/a	n/a
+Raux*:	n/a	n/a	n/a
+Rh*:	n/a	n/a	n/a
+Wire scheme:	n/a	n/a	n/a
+Source range:	n/a	n/a	n/a
+Ib delay:	n/a	n/a	n/a
+Vb Delay:	n/a	n/a	n/a
+Overload
+Ovl Mode:	OFF	OFF	OFF
+DFC step size:	0.99	0.99	0.99
+Ovl thresh:	10.00	10.00	10.00
+AR thresh:	10.00	10.00	10.00
+DFC thresh:	10.00	10.00	10.00
+Generator1
+Frequency:	22.13	20.15	22.13
+G1 source:	Phib	Phib	Phib
+G1 peak-to-peak:	149.80	124.50	120.30
+G1 waveform:	triangle	triangle	triangle
+G1 freq. divider:	OFF	OFF	OFF
+G1 phase shift:	OFF	OFF	OFF
+G1 offset 1/2pp:	OFF	OFF	OFF
+G1 on/offt:	OFF	OFF	OFF
+Generator2
+G2 source:	Ib	Ib	Ib
+G2 peak-to-peak:	0.01	0.01	0.01
+G2 waveform:	triangle	triangle	triangle
+G2 freq. divider:	OFF	OFF	OFF
+G2 phase shift:	OFF	OFF	OFF
+G1 offset 1/2pp:	OFF	OFF	OFF
+G2 on/offt:	OFF	OFF	OFF
+Monitor on/offt:	OFF	OFF	OFF
+Heater
+Time:	0.10	0.10	0.10
+PWM%:	25.10	25.10	25.10
+PWM on/off:	OFF	OFF	OFF
+JJ Heater:	OFF	OFF	OFF
+Bias off:	ON	ON	ON
+Other sources off:	ON	ON	ON
+JJ voltage limit:	ON	ON	ON
+Amp mode:	ON	ON	ON
+Wait (s):	1	1	1
+ADC
+Temp:	41.5	39.0	46.5
+V-Vb:	10	6	20
+OUT:	0.00	0.00	0.02
++V2:	12.5	12.5	12.5
+-V2:	-12.6	-12.5	-12.5
++V3:	6.0	6.0	6.0
+-V3:	-6.1	-6.0	-6.0
+
+EXTENSION BOARD
+
+TES1
+I:	n/a	n/a	n/a
+I range:	n/a	n/a	n/a
+Pulse Ampl.:	n/a	n/a	n/a
+I on/off:	n/a	n/a	n/a
+Pulse Ampl. on/off:	n/a	n/a	n/a
+Pulse duration:	n/a	n/a	n/a
+Time between Pulses:	n/a	n/a	n/a
+Pulse mode:	n/a	n/a	n/a	
+Pulse Source:	n/a	n/a	n/a	
+RL:	n/a	n/a	n/a	
+
+TES2
+I:	n/a	n/a	n/a
+I range:	n/a	n/a	n/a
+Pulse Ampl.:	n/a	n/a	n/a
+I on/off:	n/a	n/a	n/a
+Pulse Ampl. on/off:	n/a	n/a	n/a
+RL:	n/a	n/a	n/a	
+
+LNCS
+I:	n/a	n/a	n/a
+I disconnect:	n/a	n/a	n/a
+I on/off:	n/a	n/a	n/a
+Bandwidth:	n/a	n/a	n/a
+Fast Settling:	n/a	n/a	n/a	
+
+CS
+I1:	n/a	n/a	n/a
+I1 on/off:	n/a	n/a	n/a
+RL1:	n/a	n/a	n/a
+I2:	n/a	n/a	n/a
+I2 on/off:	n/a	n/a	n/a
+I2 disconnect:	n/a	n/a	n/a	
+RL2:	n/a	n/a	n/a	
+TES1 mode:	n/a	n/a	n/a	
+TES2 mode:	n/a	n/a	n/a	
+
+AMP
+Amplifier:	n/a	n/a	n/a	
+
+Text End"
+
+[System State]
+Parameter0="0780280003650A9A7620FD1D802477B664673B6466646000CFFFFFFFFFFFF8002A70086460000644000F1000F30360099F0000000100007C7C7C0410000000000000000000000007443400001190001000006"
+Parameter1="0780280003420AD571114720502274E66468B16466646000CFFFFFFFFFFFF80026E608A060000644000F10010B036007FF0000000100007C7C7C0410000000000000000000000008843400401190001000006"
+Parameter2="0780280004570AD975E1521E70267A566466436466646000CFFFFFFFFFFFF80029B7086E60000644000F1000F3036007BA0000000100007C7C7C0410000000000000000000000008D43400001190001000006"
+
+[View]
+Open?=383
+Pos="8#64#561#413\0D\0A22#448#502#801\0D\0A937#465#1291#802\0D\0A1210#74#1511#330\0D\0A552#50#957#426\0D\0A519#476#895#805\0D\0A1145#378#1521#592\0D\0A0#0#0#0\0D\0A984#48#1366#424\0D\0A704#619#929#833\0D\0A720#83#1125#487\0D\0A"
+colored?=FALSE
+
+[Generator Palette]
+G1Wave="0#0#0\0D\0A1#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Wave="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1Div="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Div="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1Phase="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Phase="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1Offs="0#1#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Offs="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1PP="9.199259#7.275877#7.078044\0D\0A134.111262#0.000000#0.000000\0D\0A149.797808#124.497000#120.300472\0D\0A0.000000#0.000000#0.000000\0D\0A41.019990#0.015306#0.000000\0D\0A120.023037#160.010762#140.016899\0D\0A"
+G2PP="0.010991#0.010991#0.010991\0D\0A0.000000#0.000000#0.000000\0D\0A0.000000#0.000000#0.000000\0D\0A0.000000#0.000000#0.000000\0D\0A0.000000#0.000000#0.000000\0D\0A0.059862#0.000000#0.000000\0D\0A"

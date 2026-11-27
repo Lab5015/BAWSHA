@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>SQUID WP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#14161a; --panel:#1c1f25; --line:#2c313a; --text:#d8dde6; --muted:#8a93a3;
+  --ch1:#f2d43d; --ch2:#3fd4e8; --ch3:#e85fd0; --ch4:#5fd35f;
+  --ok:#4caf6a; --bad:#e0594f; --warn:#e0a33f; --accent:#5b8def;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:15px;margin:0 10px 0 0;font-weight:600}
+.pill{padding:3px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px;white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)} .pill.bad{border-color:var(--bad);color:var(--bad)}
+button,select,input{background:#262a32;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 7px;font:inherit}
+button{cursor:pointer} button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.armed{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+input[type=number]{width:78px} input.small{width:60px}
+main{padding:10px 14px;display:grid;gap:12px}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.plots{grid-template-columns:1fr}}
+.card h2 button,.card h2 input,.card h2 select{font-weight:400;font-size:12px}
+.plotbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
+.plotbox .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);padding:0 4px 4px}
+.plotbox .hd b{font-size:13px}
+canvas{width:100%;height:240px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.squids{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+.card h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.card h3{font-size:12px;margin:10px 0 4px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+table.kv{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.kv td{padding:2px 4px;border-bottom:1px solid #23272e}
+table.kv td:first-child{color:var(--muted);width:42%}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 6px;align-items:center}
+.ctl label{color:var(--muted)}
+.disabled{opacity:.45;pointer-events:none}
+#log{height:150px;overflow:auto;font:12px ui-monospace,monospace;background:#101216;border:1px solid var(--line);border-radius:4px;padding:6px;white-space:pre-wrap}
+.err{color:var(--bad)} .okm{color:var(--ok)}
+table.sc{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.sc td,table.sc th{padding:3px 6px;border-bottom:1px solid #23272e;text-align:left}
+.warnbox{color:var(--warn);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <h1>SQUID WP</h1>
+  <span id="pScope" class="pill">scope: …</span>
+  <span id="pElec" class="pill">elettronica: …</span>
+  <button id="bRecElec" title="Riprova la connessione all'elettronica">riconnetti elettronica</button>
+  <span style="flex:1"></span>
+  <button id="bRun">▶ run</button>
+  <label title="Divide per 2 le tensioni lette dall'oscilloscopio, come acquireVphi.py"><input type="checkbox" id="cCorr"> ÷2 (50 Ω)</label>
+  <label title="Media hardware dell'oscilloscopio: serve un trigger stabile (CH4, monitor acceso)">medie <select id="sAvg"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></label>
+  <select id="sView"><option value="t">vista: tempo</option><option value="xy">vista: XY (vs CH4)</option></select>
+  <label><input type="checkbox" id="cOverlay" checked> CH4 sovrapposto</label>
+  <input id="iName" placeholder="file (snapshots)" style="width:120px">
+  <input id="iNote" placeholder="nota" style="width:140px">
+  <button id="bSave">salva</button>
+  <button id="bArm" title="Abilita le scritture verso l'elettronica">scritture: OFF</button>
+</header>
+<main>
+  <section class="plots" id="plots"></section>
+
+  <section class="squids" id="squids"></section>
+
+  <section class="card">
+    <h2>Oscilloscopio <span class="row"><button id="bScRead">rileggi</button><button id="bAuto">autoscala CH1-4</button></span></h2>
+    <div id="scWarn" class="warnbox"></div>
+    <div class="row" style="gap:20px;align-items:flex-start">
+      <table class="sc" id="scTable"></table>
+      <div class="ctl">
+        <label>tempo/div [s]</label><input id="hScale" type="number" step="any"><button data-h>imposta</button>
+        <label>record</label><select id="hRec"><option>2000</option><option>20000</option><option>200000</option></select><button data-r>imposta</button>
+        <label>trigger</label><select id="tSrc"><option>CH1</option><option>CH2</option><option>CH3</option><option>CH4</option></select><span></span>
+        <label>livello [V]</label><input id="tLev" type="number" step="any"><span></span>
+        <label>modo</label><select id="tMode"><option>AUTO</option><option>NORMAL</option></select><button data-t>imposta</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Log <span class="row">
+      <select id="rCh"><option>1</option><option>2</option><option>3</option></select>
+      <input id="rCmd" placeholder="es. z8, x8, a8 (scrittura: b01)" style="width:200px">
+      <button id="bRaw">invia</button></span></h2>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const COL = {1:"var(--ch1)",2:"var(--ch2)",3:"var(--ch3)",4:"var(--ch4)"};
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+let ws, wave=null, info={}, nextId=1, pending={}, scopeSet=null;
+
+// ------------------------------------------------------------------ log
+function log(msg, cls){
+  const d=document.createElement("div"); if(cls) d.className=cls;
+  d.textContent=new Date().toLocaleTimeString()+"  "+msg; const L=$("log");
+  L.appendChild(d); while(L.childNodes.length>400) L.removeChild(L.firstChild); L.scrollTop=L.scrollHeight;
+}
+
+// ---------------------------------------------------------- websocket
+function connect(){
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+  ws.onopen=()=>{log("connesso al server","okm"); cmd({cmd:"scope_settings"});};
+  ws.onclose=()=>{log("connessione persa, riprovo…","err"); setTimeout(connect,2000);};
+  ws.onmessage=ev=>{
+    const m=JSON.parse(ev.data);
+    if(m.id && pending[m.id]){ pending[m.id](m); delete pending[m.id]; }
+    if(m.ok===false){ log(m.msg,"err"); return; }
+    if(m.type==="wave"){ wave=m; draw(); }
+    else if(m.type==="status") showStatus(m);
+    else if(m.type==="info") showInfo(m);
+    else if(m.type==="scope_settings") showScope(m);
+    else if(m.type==="error") log(m.src+": "+m.msg,"err");
+    else if(m.type==="ok") log(m.msg,"okm");
+  };
+}
+function cmd(o){ return new Promise(res=>{ o.id=nextId++; pending[o.id]=res; ws.send(JSON.stringify(o)); }); }
+
+function showInfo(m){
+  info=m;
+  const ps=$("pScope"); ps.textContent="scope: "+(m.scope?m.scope.split(",")[1]:"NON connesso"); ps.className="pill "+(m.scope?"ok":"bad"); ps.title=m.scope_err||m.scope||"";
+  const pe=$("pElec"); pe.textContent="elettronica: "+(m.elec?m.elec:"NON connessa"); pe.className="pill "+(m.elec?"ok":"bad"); pe.title=m.elec_err||"";
+  if(!m.elec && m.elec_err) log("elettronica: "+m.elec_err,"err");
+  $("bRun").textContent=m.running?"■ stop":"▶ run"; $("bRun").className=m.running?"on":"";
+  $("cCorr").checked=m.corr50;
+  $("bArm").textContent="scritture: "+(m.armed?"ARMATE":"OFF"); $("bArm").className=m.armed?"armed":"";
+  document.querySelectorAll(".needarm").forEach(e=>e.classList.toggle("disabled",!(m.armed&&m.elec)));
+  if(m.ident) for(const c of [1,2,3]){ const id=m.ident[c]; if(id) $("id"+c).textContent=`case ${id.case} / board ${id.board} / fw ${id.fw}`; }
+}
+
+// ----------------------------------------------------------- plotting
+function niceTicks(lo,hi,n){
+  if(!(hi>lo)){ hi=lo+1; lo=lo-1; }
+  const span=hi-lo, step0=span/n, mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=step0)||10*mag;
+  const t=[]; for(let v=Math.ceil(lo/step)*step; v<=hi+1e-12*span; v+=step) t.push(v);
+  return {t,step};
+}
+function fmt(v,step){ const d=Math.max(0,-Math.floor(Math.log10(step))+ (step/Math.pow(10,Math.floor(Math.log10(step)))%1?1:0)); return Math.abs(v)<1e-12?"0":v.toFixed(Math.min(d,6)); }
+
+function plot(cv, series, o){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  if(cv.width!==W*dpr||cv.height!==H*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
+  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const L=56,R=10,T=8,B=30, pw=W-L-R, ph=H-T-B;
+  let xs=[],ys=[];
+  const prim=series.filter(s=>!s.secondary);
+  for(const s of prim){ xs.push(Math.min(...s.x),Math.max(...s.x)); ys.push(Math.min(...s.y),Math.max(...s.y)); }
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const pad=(y1-y0)*0.06||Math.abs(y0)*0.1||0.01; y0-=pad; y1+=pad;
+  const X=v=>L+(v-x0)/(x1-x0||1)*pw, Y=v=>T+ph-(v-y0)/(y1-y0)*ph;
+  g.strokeStyle=cssv("--line"); g.fillStyle=cssv("--muted"); g.font="11px system-ui"; g.lineWidth=1;
+  const xt=niceTicks(x0*o.xk,x1*o.xk,6), yt=niceTicks(y0,y1,5);
+  g.textAlign="center"; g.textBaseline="top";
+  for(const v of xt.t){ const px=X(v/o.xk); g.beginPath(); g.moveTo(px,T); g.lineTo(px,T+ph); g.stroke(); g.fillText(fmt(v,xt.step),px,T+ph+4); }
+  g.textAlign="right"; g.textBaseline="middle";
+  for(const v of yt.t){ const py=Y(v); g.beginPath(); g.moveTo(L,py); g.lineTo(L+pw,py); g.stroke(); g.fillText(fmt(v,yt.step),L-5,py); }
+  g.textAlign="center"; g.fillText(o.xlabel,L+pw/2,H-10);
+  g.save(); g.translate(12,T+ph/2); g.rotate(-Math.PI/2); g.fillText(o.ylabel,0,0); g.restore();
+  g.save(); g.beginPath(); g.rect(L,T,pw,ph); g.clip();
+  for(const s of series){
+    let yy=s.y;
+    if(s.secondary){ // riscalato sul range dell'asse primario
+      const a=Math.min(...s.y), b=Math.max(...s.y), r=(b-a)||1;
+      yy=s.y.map(v=>y0+(y1-y0)*(0.1+0.8*(v-a)/r));
+    }
+    g.strokeStyle=s.color.startsWith("var")?cssv(s.color.slice(4,-1)):s.color;
+    g.globalAlpha=s.alpha||1; g.lineWidth=s.lw||1.2; g.setLineDash(s.dash||[]);
+    if(s.dots){ g.fillStyle=g.strokeStyle; for(let i=0;i<s.x.length;i++) g.fillRect(X(s.x[i])-1,Y(yy[i])-1,2,2); }
+    else { g.beginPath(); for(let i=0;i<s.x.length;i++){ const px=X(s.x[i]),py=Y(yy[i]); i?g.lineTo(px,py):g.moveTo(px,py);} g.stroke(); }
+  }
+  g.restore(); g.globalAlpha=1; g.setLineDash([]);
+}
+
+function buildPlots(){
+  const P=$("plots"); P.innerHTML="";
+  const names={1:"SQUID 1",2:"SQUID 2",3:"SQUID 3",4:"generatore"};
+  for(const c of [1,2,3,4]){
+    P.insertAdjacentHTML("beforeend",`<div class="plotbox"><div class="hd"><span><span class="dot" style="background:${COL[c]}"></span><b>CH${c}</b> ${names[c]}</span><span id="st${c}"></span></div><canvas id="cv${c}"></canvas></div>`);
+  }
+}
+function draw(){
+  if(!wave) return;
+  const view=$("sView").value, ov=$("cOverlay").checked, t=wave.t;
+  const tspan=t[t.length-1]-t[0];
+  const [xk,xu]= tspan<2e-3?[1e6,"µs"]:tspan<2?[1e3,"ms"]:[1,"s"];
+  for(const c of [1,2,3,4]){
+    const s=wave.meta[`CH${c}_stats`], clip=wave.meta[`CH${c}_clip`];
+    const na=wave.meta.navg||1, unsync=na>1&&wave.meta.forced;
+    $("st"+c).innerHTML=(na>1?`<b>${na} medie</b> · `:"")+(unsync?'<span class="err">trigger forzato: media non sincronizzata</span> · ':"")+
+      `media ${(s.mean*1e3).toFixed(1)} mV · σ ${(s.std*1e3).toFixed(2)} mV · pp ${(s.vpp*1e3).toFixed(1)} mV · lsb ${(wave.meta[`CH${c}_lsb`]*1e3).toFixed(1)} mV`+(clip?' · <span class="err">CLIP</span>':"");
+    const cv=$("cv"+c);
+    if(view==="xy" && c<4){
+      // monitor MON/BRC: 1 Vpp fisso <-> ampiezza pp impostata, centrato sul Phib in continua
+      const p=elStatus[c];
+      const nmon=Object.values(elStatus).filter(s=>s.gen_monitor_on).length;
+      if(nmon===1 && p && p.gen_monitor_on && p.gen1_on && p.gen1.source==="Phib" && p.gen1.amp_pp){
+        const k=p.gen1.amp_pp/1.0, x=wave.CH4.map(v=>p.Phib_uA+v*k);
+        plot(cv,[{x,y:wave["CH"+c],color:COL[c],dots:true}],{xlabel:`Phib [µA] (rampa ${p.gen1.amp_pp.toFixed(0)} µA pp su ${p.Phib_uA.toFixed(2)})`,ylabel:`CH${c} [V]`,xk:1});
+      } else {
+        const mon=Object.entries(elStatus).filter(([k,s])=>s.gen_monitor_on).map(([k])=>"ch"+k);
+        const why=mon.length>1?` — monitor acceso su ${mon.join(", ")}: CH4 è la loro somma`:mon.length?` — monitor su ${mon[0]}, non su ch${c}`:"";
+        plot(cv,[{x:wave.CH4,y:wave["CH"+c],color:COL[c],dots:true}],{xlabel:"CH4 [V]"+why,ylabel:`CH${c} [V]`,xk:1});
+      }
+    } else {
+      const ser=[{x:t,y:wave["CH"+c],color:COL[c]}];
+      if(ov && c<4) ser.unshift({x:t,y:wave.CH4,color:COL[4],secondary:true,alpha:.45,dash:[4,3],lw:1});
+      plot(cv,ser,{xlabel:`t [${xu}]`,ylabel:`CH${c} [V]`,xk});
+    }
+  }
+}
+
+// ----------------------------------------------------- pannelli SQUID
+function buildSquids(){
+  const S=$("squids"); S.innerHTML="";
+  for(const c of [1,2,3]){
+    S.insertAdjacentHTML("beforeend",`
+    <div class="card" id="sq${c}">
+      <h2><span><span class="dot" style="background:${COL[c]}"></span>SQUID ${c}</span><span style="font-weight:400;color:var(--muted);font-size:11px" id="id${c}"></span></h2>
+      <table class="kv" id="kv${c}"><tr><td colspan=2 style="color:var(--muted)">nessuna lettura</td></tr></table>
+      <h3>Bias e modo</h3>
+      <div class="ctl needarm disabled">
+        <label>Ib [µA]</label><input type="number" step="0.01" id="Ib${c}"><button onclick="setp(${c},'Ib')">imposta</button>
+        <label>Vb [µV]</label><input type="number" step="0.5" id="Vb${c}"><button onclick="setp(${c},'Vb')">imposta</button>
+        <label>Phib [µA]</label><input type="number" step="0.1" id="Phib${c}"><button onclick="setp(${c},'Phib')">imposta</button>
+        <label>modo</label><select id="mode${c}"><option>AMP</option><option>FLL</option></select><button onclick="setp(${c},'mode')">imposta</button>
+      </div>
+      <h3>Sorgenti ausiliarie</h3>
+      <div class="ctl needarm disabled">
+        <label>PhiX [µA]</label><input type="number" step="0.1" id="PhiX${c}"><button onclick="setp(${c},'PhiX')">imposta</button>
+        <label>I [µA]</label><span class="row"><input type="number" step="0.1" id="I${c}"><select id="Ir${c}"><option>LOW</option><option>HIGH</option></select></span><button onclick="setI(${c})">imposta</button>
+        <label>interruttori</label><span class="row"><label><input type="checkbox" id="Ion${c}"> I on</label><label><input type="checkbox" id="PXon${c}"> PhiX on</label><label><input type="checkbox" id="PXdis${c}"> PhiX disconnect</label></span><button onclick="setSw(${c})">applica</button>
+      </div>
+      <h3>Generatore 1</h3>
+      <div class="ctl needarm disabled">
+        <label>sorgente</label><select id="gs${c}"><option>Phib</option><option>Ib</option></select><span></span>
+        <label>forma</label><select id="gw${c}"><option>triangle</option><option>sawtooth+</option><option>sawtooth-</option><option>square</option><option>sine</option></select><span></span>
+        <label>ampiezza pp</label><input type="number" step="0.5" id="ga${c}"><span style="color:var(--muted)">µA</span>
+        <label>divisore (indice)</label><input type="number" min="0" max="10" step="1" id="gd${c}" class="small"><button onclick="setGen(${c})">configura</button>
+        <label>uscita</label><span class="row"><label><input type="checkbox" id="ge${c}"> G1 on</label><label><input type="checkbox" id="gm${c}" checked> monitor</label></span><button onclick="genEn(${c})">applica</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button onclick="cmd({cmd:'status',ch:${c}})">rileggi</button></div>
+    </div>`);
+  }
+}
+const yes=b=>b?"ON":"off";
+function showStatus(m){
+  const c=m.channel, p=m.params, a=m.adc, g=p.gen1;
+  $("kv"+c).innerHTML=[
+    ["modo",`<b>${p.mode}</b> · Rf@Amp ${p.Rf_amp_kOhm} · Rf@FLL ${p.Rf_fll_kOhm} kΩ`],
+    ["Ib / Vb",`${p.Ib_uA.toFixed(2)} µA · ${p.Vb_uV.toFixed(1)} µV`],
+    ["Phib",`${p.Phib_uA.toFixed(2)} µA`],
+    ["PhiX",`${p.PhiX_uA.toFixed(2)} µA · on ${yes(p.PhiX_on)} · disconnect ${yes(p.PhiX_disconnected)}`],
+    ["I",`${p.I_uA.toFixed(2)} µA (${p.I_range}) · on ${yes(p.I_on)}`],
+    ["a zero",`Ib ${yes(p.Ib_to_zero)} · Vb ${yes(p.Vb_to_zero)} · Phib ${yes(p.Phib_to_zero)}`],
+    ["amplificatore",`gain ${p.amp_gain} · ${p.amp_bw} · GBP idx ${p.gbp_index}`],
+    ["gen 1",`${yes(p.gen1_on)} · ${g.source} ${g.wave} ${g.amp_pp??g.amp_code} pp · div ${g.div_index} · monitor ${yes(p.gen_monitor_on)}`],
+    ["ADC",`T ${a.T_C?.toFixed(1)} °C · V−Vb ${a.V_minus_Vb_uV} µV · OUT ${a.OUT_V} V`],
+    ["a / dump",`<span style="font:11px ui-monospace,monospace" title="${m.dump}">${p.a_raw} · int.reset ${yes(p.int_reset)} · dummy ${yes(p.a_bits.SquidDummy)}</span>`],
+  ].map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+  // precompila i controlli solo se vuoti (non sovrascrive cio' che l'utente sta scrivendo)
+  const pre=(id,v)=>{ const e=$(id); if(e && e.value==="" && document.activeElement!==e) e.value=v; };
+  pre("Ib"+c,p.Ib_uA); pre("Vb"+c,p.Vb_uV); pre("Phib"+c,p.Phib_uA);
+  pre("ga"+c,g.amp_pp??""); pre("gd"+c,g.div_index);
+  pre("PhiX"+c,p.PhiX_uA); pre("I"+c,p.I_uA);
+  if(document.activeElement!==$("mode"+c)) $("mode"+c).value=p.mode;
+  // stato degli interruttori: aggiornato solo se l'utente non li sta modificando
+  if(!dirty[c]){ $("Ir"+c).value=p.I_range; $("Ion"+c).checked=p.I_on; $("PXon"+c).checked=p.PhiX_on; $("PXdis"+c).checked=p.PhiX_disconnected;
+                 $("ge"+c).checked=p.gen1_on; $("gm"+c).checked=p.gen_monitor_on; }
+  elStatus[c]=p;
+}
+const dirty={1:false,2:false,3:false}, elStatus={};
+async function setI(c){
+  const v={uA:parseFloat($("I"+c).value),range:$("Ir"+c).value};
+  const r=await cmd({cmd:"set",ch:c,param:"I",value:v}); if(r.ok) log(r.msg,"okm");
+}
+async function setSw(c){
+  const sw={I_on:$("Ion"+c).checked,PhiX_on:$("PXon"+c).checked};
+  let r=await cmd({cmd:"set",ch:c,param:"switches",value:sw}); if(r.ok) log(r.msg,"okm");
+  const dis=$("PXdis"+c).checked;
+  if(elStatus[c] && dis!==elStatus[c].PhiX_disconnected){ r=await cmd({cmd:"set",ch:c,param:"PhiX_disconnect",value:dis}); if(r.ok) log(r.msg,"okm"); }
+  dirty[c]=false;
+}
+async function setp(c,param){
+  const v=$(param+c).value;
+  log(`ch${c} ${param} → ${v}`);
+  const r=await cmd({cmd:"set",ch:c,param,value:v});
+  if(r.ok) log(r.msg,"okm");
+}
+async function setGen(c){
+  const v={gen:1,source:$("gs"+c).value,wave:$("gw"+c).value,amp_pp:parseFloat($("ga"+c).value),div_index:parseInt($("gd"+c).value)};
+  log(`ch${c} generatore → ${JSON.stringify(v)}`);
+  const r=await cmd({cmd:"set",ch:c,param:"gen",value:v}); if(r.ok) log(r.msg,"okm");
+}
+async function genEn(c){
+  const v={g1:$("ge"+c).checked,g2:false,monitor:$("gm"+c).checked};
+  const r=await cmd({cmd:"set",ch:c,param:"gen_enable",value:v}); if(r.ok) log(r.msg,"okm");
+  dirty[c]=false;
+}
+
+// ----------------------------------------------------- oscilloscopio
+function showScope(m){
+  scopeSet=m;
+  const probes=[1,2,3,4].map(c=>m.channels[c].probe_gain);
+  $("scWarn").textContent = new Set(probes).size>1 ?
+    `Attenzione: attenuazione sonda diversa tra i canali (gain ${probes.join(", ")}; 0.1 = sonda 10X). Con cavi coassiali diretti va messo 1 su tutti.` : "";
+  let h=`<tr><th></th><th>V/div</th><th>offset [V]</th><th>pos [div]</th><th>sonda (gain)</th><th></th></tr>`;
+  for(const c of [1,2,3,4]){ const s=m.channels[c];
+    h+=`<tr><td><span class="dot" style="background:${COL[c]}"></span>CH${c}</td>
+      <td><input type="number" step="any" id="vs${c}" value="${s.scale}"></td>
+      <td><input type="number" step="any" id="vo${c}" value="${s.offset}"></td>
+      <td><input type="number" step="any" id="vp${c}" value="${s.position}" class="small"></td>
+      <td><select id="pg${c}"><option value="1">1 (1X)</option><option value="0.1">0.1 (10X)</option></select></td>
+      <td><button onclick="setCh(${c})">imposta</button></td></tr>`;
+  }
+  $("scTable").innerHTML=h;
+  for(const c of [1,2,3,4]) $("pg"+c).value=String(m.channels[c].probe_gain===1?1:0.1);
+  $("hScale").value=m.hscale; $("hRec").value=String(m.record);
+  $("tSrc").value=m.trig_source; $("tLev").value=m.trig_level; $("tMode").value=m.trig_mode;
+  if(document.activeElement!==$("sAvg")) $("sAvg").value=String(m.navg);
+}
+async function setCh(c){
+  const values={scale:parseFloat($("vs"+c).value),offset:parseFloat($("vo"+c).value),position:parseFloat($("vp"+c).value),probe_gain:parseFloat($("pg"+c).value)};
+  const r=await cmd({cmd:"scope_set",kind:"channel",ch:c,values}); if(r.ok) log(`CH${c} impostato`,"okm");
+}
+
+// ------------------------------------------------------------- eventi
+buildPlots(); buildSquids();
+for(const c of [1,2,3]) for(const id of ["Ion","PXon","PXdis","Ir","ge","gm"]) $(id+c).addEventListener("change",()=>{dirty[c]=true;});
+$("bRun").onclick=()=>cmd({cmd:"run",on:!info.running});
+$("cCorr").onchange=e=>cmd({cmd:"corr50",on:e.target.checked});
+$("bArm").onclick=()=>cmd({cmd:"arm",on:!info.armed});
+$("bRecElec").onclick=()=>{log("riconnessione elettronica…"); cmd({cmd:"reconnect",what:"elec"});};
+$("bSave").onclick=async()=>{ const r=await cmd({cmd:"save",name:$("iName").value,note:$("iNote").value}); if(r.ok) log(r.msg,"okm"); };
+$("sAvg").onchange=async e=>{ const r=await cmd({cmd:"scope_set",kind:"average",n:parseInt(e.target.value)}); if(r.ok) log(`oscilloscopio: ${e.target.value==="1"?"media disattivata":e.target.value+" medie"}`,"okm"); };
+$("sView").onchange=draw; $("cOverlay").onchange=draw;
+$("bScRead").onclick=()=>cmd({cmd:"scope_settings"});
+$("bAuto").onclick=()=>cmd({cmd:"scope_set",kind:"autoscale",chs:[1,2,3,4]});
+document.querySelector("[data-h]").onclick=()=>cmd({cmd:"scope_set",kind:"horizontal",values:{scale:parseFloat($("hScale").value)}});
+document.querySelector("[data-r]").onclick=()=>cmd({cmd:"scope_set",kind:"horizontal",values:{record:parseInt($("hRec").value)}});
+document.querySelector("[data-t]").onclick=()=>cmd({cmd:"scope_set",kind:"trigger",values:{source:$("tSrc").value,level:parseFloat($("tLev").value),mode:$("tMode").value}});
+$("bRaw").onclick=async()=>{
+  const s=$("rCmd").value.trim(); if(s.length<2) return;
+  const r=await cmd({cmd:"raw",ch:parseInt($("rCh").value),letter:s[0],sub:s[1],data:s.slice(2).toUpperCase()});
+  if(r.ok) log(r.msg,"okm");
+};
+$("rCmd").onkeydown=e=>{ if(e.key==="Enter") $("bRaw").click(); };
+window.onresize=draw;
+connect();
+</script>
+</body>
+</html>

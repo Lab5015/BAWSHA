@@ -1,0 +1,7 @@
+# Magnicon XXF-1: FTDI FT232R con PID personalizzato 0403:c7a1.
+# 1) carica ftdi_sio e gli insegna il PID (new_id da' errore se gia' presente: ignorato)
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0403", ATTR{idProduct}=="c7a1", RUN+="/sbin/modprobe ftdi_sio", RUN+="/bin/sh -c 'echo 0403 c7a1 > /sys/bus/usb-serial/drivers/ftdi_sio/new_id 2>/dev/null || true'"
+# 2) porta seriale leggibile/scrivibile dal gruppo bausciadaq, link stabile /dev/magnicon
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="c7a1", GROUP="bausciadaq", MODE="0660", SYMLINK+="magnicon"
+# 3) latency timer FTDI a 2 ms (default 16 ms)
+ACTION=="add", SUBSYSTEM=="usb-serial", DRIVER=="ftdi_sio", ATTRS{idProduct}=="c7a1", ATTR{latency_timer}="2"

@@ -1,0 +1,335 @@
+11:58:02.073 ch01 j 0800 |
+11:58:09.318 ch01 j 08A4 | [36]00>A4
+11:58:16.688 ch01 j 0949 | [35]8A4>949
+11:58:28.272 ch01 a 00580280 | [1]7>5
+11:58:31.167 ch01 a 00780280 | [1]5>7
+11:58:44.322 ch01 c 000000 | (nessun dump)
+11:58:48.082 ch01 f 0000 | [9]2D8>000 [21]5>0
+11:58:50.633 ch01 j 0800 | [35]949>800
+11:59:00.553 ch01 Q 001 | [150]0>1
+11:59:01.699 ch01 Q 003 | [150]1>3
+11:59:02.789 ch01 Q 00B | [150]3>B
+11:59:42.102 ch01 Q 003 | [150]B>3
+11:59:43.091 ch01 Q 001 | [150]3>1
+11:59:43.930 ch01 Q 000 | [150]1>0
+12:00:07.434 ch01 q 020000 | [65]A7>00
+12:00:12.089 ch01 q 0228E0 | [65]000>28E
+12:00:18.136 ch01 q 0251C0 | [65]28E>51C
+12:00:33.265 ch01 q 021481 | [65]51C0>1481
+12:00:36.727 ch01 q 0251C0 | [65]1481>51C0
+12:00:45.397 ch01 r 0800 | [70]64>00
+12:00:50.178 ch01 r 0854 | [70]00>54
+12:00:54.879 ch01 r 08A7 | [70]54>A7
+12:00:59.786 ch01 a 00700280 | [2]8>0
+12:01:03.339 ch01 a 00780280 | [2]0>8
+12:01:14.473 ch01 Q 010 | [149]0>1
+12:01:17.369 ch01 Q 000 | [149]1>0
+12:01:21.013 ch01 Q 020 | [149]0>2
+12:01:24.220 ch01 Q 000 | [149]2>0
+12:01:52.344 ch01 P 0119000100010 | [162]0>1
+12:02:02.017 ch01 P 010B000100010 | [153]19>0B
+12:02:05.260 ch01 P 0119000100010 | [153]0B>19
+12:02:08.998 ch01 a 00700280 | (nessun dump)
+12:02:09.015 ch01 P 0119000100000 | [2]8>0 [162]1>0
+12:02:10.769 ch01 a 00780280 | [2]0>8
+12:02:19.377 ch01 P 0119000100010 | [162]0>1
+12:02:21.933 ch01 P 0119000100001 | [162]10>01
+12:02:24.898 ch01 P 0119001500001 | [157]01>15
+12:02:27.764 ch01 a 00700280 | (nessun dump)
+12:02:27.795 ch01 P 0119001500000 | [2]8>0 [163]1>0
+12:02:29.534 ch01 a 00780280 | [2]0>8
+12:02:40.411 ch01 P 0119001500001 | [163]0>1
+12:02:45.242 ch01 P 0119001500010 | [162]01>10
+12:02:47.097 ch01 P 0119001500011 |
+12:02:51.962 ch01 a 00700280 | (nessun dump)
+12:02:51.981 ch01 P 0119001500000 | [2]8>0 [162]1>0
+12:02:53.561 ch01 a 00780280 | [2]0>8
+12:03:24.185 ch01 n 10 | [48]C>0
+12:03:27.263 ch01 n 11 | [48]0>1
+12:03:30.825 ch01 n 12 | [48]1>2
+12:03:33.695 ch01 n 13 | [48]2>3
+12:03:36.494 ch01 n 14 | [48]3>4
+12:03:39.699 ch01 n 15 | [48]4>5
+12:03:43.335 ch01 n 16 | [48]5>6
+12:03:47.570 ch01 n 17 | [48]6>7
+12:03:51.136 ch01 n 18 | [48]7>8
+12:03:54.546 ch01 n 19 | [48]8>9
+12:03:57.824 ch01 n 1A | [48]9>A
+12:04:00.951 ch01 n 1B | [48]A>B
+12:04:04.480 ch01 n 1C | [48]B>C
+12:04:07.417 ch01 n 1D | [48]C>D
+12:04:11.045 ch01 n 1E | [48]D>E
+12:04:14.394 ch01 n 1F | [48]E>F
+12:06:58.875 ch01 n 0E {Rf@Amp -> 30.0 kOhm (atteso)} | [47]F>E
+12:07:36.229 ch01 n 00 {Rf@Amp: prima voce (indice 0)} | [47]E>0
+12:07:39.669 ch01 n 01 {Rf@Amp: voce indice 1} | [47]0>1
+12:07:43.074 ch01 n 00 {Rf@Amp: voce indice 2} | [47]1>0
+12:08:23.019 ch01 n 03 {Rf@Amp: voce indice 3} | [47]0>3
+12:08:41.178 ch01 n 01 {Rf@Amp: voce indice 1} | [47]3>1
+12:08:44.744 ch01 n 02 {Rf@Amp: voce indice 2} | [47]1>2
+12:08:48.322 ch01 n 03 {Rf@Amp: voce indice 3} | [47]2>3
+12:08:51.921 ch01 n 04 {Rf@Amp: voce indice 4} | [47]3>4
+12:08:55.572 ch01 n 05 {Rf@Amp: voce indice 5} | [47]4>5
+12:08:59.247 ch01 n 06 {Rf@Amp: voce indice 6} | [47]5>6
+12:09:02.979 ch01 n 07 {Rf@Amp: voce indice 7} | [47]6>7
+12:09:06.714 ch01 n 08 {Rf@Amp: voce indice 8} | [47]7>8
+12:09:10.470 ch01 n 09 {Rf@Amp: voce indice 9} | [47]8>9
+12:09:14.248 ch01 n 0A {Rf@Amp: voce indice 10} | [47]9>A
+12:09:18.077 ch01 n 0B {Rf@Amp: voce indice 11} | [47]A>B
+12:09:21.930 ch01 n 0C {Rf@Amp: voce indice 12} | [47]B>C
+12:09:25.828 ch01 n 0D {Rf@Amp: voce indice 13} | [47]C>D
+12:09:29.738 ch01 n 0E {Rf@Amp: voce indice 14} | [47]D>E
+12:09:33.681 ch01 n 0F {Rf@Amp: voce indice 15} | [47]E>F
+12:09:37.165 ch01 n 00 {Rf@Amp: voce indice 0} | [47]F>0
+12:10:07.384 ch01 a 0078028C {RfX@Amp: voce indice 1} | [6]0>C
+12:10:10.956 ch01 a 00780288 {RfX@Amp: voce indice 2} | [6]C>8
+12:10:14.454 ch01 a 00780284 {RfX@Amp: voce indice 0} | [6]8>4
+12:10:17.997 ch01 a 00780287 {RfX@FLL: voce indice 1} | [6]4>7
+12:10:21.561 ch01 a 00780286 {RfX@FLL: voce indice 2} | [6]7>6
+12:10:25.040 ch01 a 00780285 {RfX@FLL: voce indice 0} | [6]6>5
+12:10:28.555 ch01 a 00780E85 {ExtFlux@Amp: voce indice 1} | [4]2>E
+12:10:32.096 ch01 a 00780685 {ExtFlux@Amp: voce indice 2} | [4]E>6
+12:10:35.655 ch01 a 00780A85 {ExtFlux@Amp: voce indice 3} | [4]6>A
+12:10:39.149 ch01 a 00780285 {ExtFlux@Amp: voce indice 0} | [4]A>2
+12:10:42.643 ch01 a 00798285 {ExtFlux@FLL: voce indice 1} | [2]80>98
+12:10:46.165 ch01 a 00788285 {ExtFlux@FLL: voce indice 2} | [2]9>8
+12:10:49.713 ch01 a 00790285 {ExtFlux@FLL: voce indice 3} | [2]88>90
+12:10:53.208 ch01 a 00780285 {ExtFlux@FLL: voce indice 0} | [2]9>8
+12:10:55.943 ch01 a 00380285 {InputTerm@Amp: interruttore (1)} | [1]7>3
+12:10:58.713 ch01 a 00780285 {InputTerm@Amp: interruttore (2, ripristino)} | [1]3>7
+12:11:01.480 ch01 a 00780085 {InputTerm@FLL: interruttore (1)} | [4]2>0
+12:11:04.293 ch01 a 00780285 {InputTerm@FLL: interruttore (2, ripristino)} | [4]0>2
+12:11:07.882 ch01 S 004 {AmpGain: voce indice 0} | [146]3>0
+12:11:11.422 ch01 S 014 {AmpGain: voce indice 1} | [146]0>1
+12:11:14.967 ch01 S 024 {AmpGain: voce indice 2} | [146]1>2
+12:11:18.531 ch01 S 034 {AmpGain: voce indice 3} | [146]2>3
+12:11:25.632 ch01 S 036 {AmpBandwidth: voce indice 0} | [147]4>6
+12:11:29.132 ch01 S 030 {AmpBandwidth: voce indice 1} | [147]6>0
+12:11:32.679 ch01 S 031 {AmpBandwidth: voce indice 2} | [147]0>1
+12:11:36.274 ch01 S 032 {AmpBandwidth: voce indice 3} | [147]1>2
+12:11:39.886 ch01 S 033 {AmpBandwidth: voce indice 4} | [147]2>3
+12:11:43.529 ch01 S 034 {AmpBandwidth: voce indice 5} | [147]3>4
+12:11:47.201 ch01 S 035 {AmpBandwidth: voce indice 6} | [147]4>5
+12:11:50.859 ch01 S 034 {AmpBandwidth: voce indice 5} | [147]5>4
+12:12:10.128 ch01 m 001 {GBP: voce indice 1} | [46]0>1
+12:12:13.662 ch01 m 002 {GBP: voce indice 2} | [46]1>2
+12:12:17.244 ch01 m 003 {GBP: voce indice 3} | [46]2>3
+12:12:20.864 ch01 m 004 {GBP: voce indice 4} | [46]3>4
+12:12:24.504 ch01 m 005 {GBP: voce indice 5} | [46]4>5
+12:12:28.175 ch01 m 006 {GBP: voce indice 6} | [46]5>6
+12:12:31.868 ch01 m 007 {GBP: voce indice 7} | [46]6>7
+12:12:35.605 ch01 m 008 {GBP: voce indice 8} | [46]7>8
+12:12:39.368 ch01 m 009 {GBP: voce indice 9} | [46]8>9
+12:12:43.145 ch01 m 00A {GBP: voce indice 10} | [46]9>A
+12:12:46.979 ch01 m 00B {GBP: voce indice 11} | [46]A>B
+12:12:50.844 ch01 m 00C {GBP: voce indice 12} | [46]B>C
+12:12:54.711 ch01 m 00D {GBP: voce indice 13} | [46]C>D
+12:12:58.643 ch01 m 00E {GBP: voce indice 14} | [46]D>E
+12:13:02.597 ch01 m 00F {GBP: voce indice 15} | [46]E>F
+12:13:06.593 ch01 m 010 {GBP: voce indice 16} | [45]0F>10
+12:13:10.593 ch01 m 011 {GBP: voce indice 17} | [46]0>1
+12:13:14.637 ch01 m 012 {GBP: voce indice 18} | [46]1>2
+12:13:22.181 ch01 m 000 {GBP: voce indice 0} | [45]12>00
+12:13:24.915 ch01 a 00780205 {AmpGain segno: interruttore (1)} | [5]8>0
+12:13:27.684 ch01 a 00780285 {AmpGain segno: interruttore (2, ripristino)} | [5]0>8
+12:13:30.496 ch01 a 00780385 {SQUID gain segno: interruttore (1)} | [4]2>3
+12:13:33.276 ch01 a 00780285 {SQUID gain segno: interruttore (2, ripristino)} | [4]3>2
+12:13:36.130 ch01 a 00782285 {Out Coupling: interruttore (1)} | [3]0>2
+12:13:38.899 ch01 a 00780285 {Out Coupling: interruttore (2, ripristino)} | [3]2>0
+12:13:41.697 ch01 a 007C0285 {Ext Flux Termination: interruttore (1)} | [2]8>C
+12:13:44.453 ch01 a 00780285 {Ext Flux Termination: interruttore (2, ripristino)} | [2]C>8
+12:13:47.233 ch01 O 01 {Integrator Reset: interruttore (1)} | [151]0>1
+12:13:49.988 ch01 O 00 {Integrator Reset: interruttore (2, ripristino)} | [151]1>0
+12:13:52.762 ch01 a 00680285 {Line Shunt: interruttore (1)} | [1]7>6
+12:13:55.536 ch01 a 00780285 {Line Shunt: interruttore (2, ripristino)} | [1]6>7
+12:13:58.316 ch01 a 00F80285 {Io Adjust: interruttore (1)} | [1]7>F
+12:14:01.078 ch01 a 00780285 {Io Adjust: interruttore (2, ripristino)} | [1]F>7
+12:14:17.596 ch01 t 01 {Digital Aux: voce indice 1} | [74]0>1
+12:14:21.137 ch01 t 02 {Digital Aux: voce indice 2} | [74]1>2
+12:14:24.644 ch01 t 00 {Digital Aux: voce indice 0} | [74]2>0
+12:15:28.780 ch01 g 01E2024 {Vo = 0 (invio)} | [23]D8>E2
+12:15:44.606 ch01 g 01E4024 {Vo = 1} | [24]2>4
+12:15:48.013 ch01 g 01E7024 {Vo = 2} | [24]4>7
+12:15:51.514 ch01 g 01D8024 {Vo = -4.15} | [23]E7>D8
+12:15:54.894 ch01 e 0800 {IoTC = 0} | [16]762>800
+12:15:58.264 ch01 e 0866 {IoTC = 1} | [17]00>66
+12:16:01.791 ch01 e 0762 {IoTC = -1.543} | [16]8>7 [18]6>2
+12:16:05.203 ch01 h 0800 {VoTC = 0} | [28]77B>800
+12:16:08.571 ch01 h 0802 {VoTC = 1} | [30]0>2
+12:16:12.019 ch01 h 077B {VoTC = -65} | [28]802>77B
+12:16:15.455 ch01 U 0802 {AC gain = 0} | [143]744>802
+12:16:18.837 ch01 U 0910 {AC gain = 1} | [143]802>910
+12:16:22.330 ch01 U 0744 {AC gain = -0.68} | [143]910>744
+12:17:14.600 ch01 v 00016702 {Base Frequency = 10} | [87]0F3>167 [91]3>2
+12:17:18.056 ch01 v 00010D03 {Base Frequency = 20} | [88]67>0D [91]2>3
+12:17:21.586 ch01 v 0000F303 {Base Frequency = 22.131} | [87]10D>0F3
+12:17:24.984 ch01 v 160000100 {G1 pp = 0} | [95]99F>001
+12:17:28.448 ch01 v 16000A400 {G1 pp = 10} | [96]01>A4
+12:17:31.886 ch01 v 160014900 {G1 pp = 20} | [95]0A4>149
+12:17:35.504 ch01 v 150088B00 {G1 source: voce indice 4} | [92]6>5 [95]149>88B
+12:17:56.825 ch01 v 100055E00 {G1 source: voce indice 0} | [92]5>0 [95]88B>55E
+12:18:00.341 ch01 v 121014300 {G1 source: voce indice 1} | [92]00>21 [95]55E>143
+12:18:03.852 ch01 v 160014900 {G1 source: voce indice 2} | [92]21>60 [97]3>9
+12:18:07.445 ch01 v 1400A7B00 {G1 source: voce indice 3} | [92]6>4 [95]149>A7B
+12:18:11.031 ch01 v 150088B00 {G1 source: voce indice 4} | [92]4>5 [95]A7>88
+12:18:14.574 ch01 v 160014900 {G1 source: voce indice 2} | [92]5>6 [95]88B>149
+12:18:18.101 ch01 v 161014900 {G1 waveform: voce indice 1} | [93]0>1
+12:18:21.636 ch01 v 162014900 {G1 waveform: voce indice 2} | [93]1>2
+12:18:25.206 ch01 v 163014900 {G1 waveform: voce indice 3} | [93]2>3
+12:18:28.813 ch01 v 164014900 {G1 waveform: voce indice 4} | [93]3>4
+12:18:32.446 ch01 v 165014900 {G1 waveform: voce indice 5} | [93]4>5
+12:18:35.920 ch01 v 160014900 {G1 waveform: voce indice 0} | [93]5>0
+12:18:39.450 ch01 v 160014901 {G1 freq divider: voce indice 1} | [99]0>1
+12:18:42.995 ch01 v 160014902 {G1 freq divider: voce indice 2} | [99]1>2
+12:18:46.573 ch01 v 160014903 {G1 freq divider: voce indice 3} | [99]2>3
+12:18:50.153 ch01 v 160014904 {G1 freq divider: voce indice 4} | [99]3>4
+12:18:53.805 ch01 v 160014905 {G1 freq divider: voce indice 5} | [99]4>5
+12:18:57.507 ch01 v 160014906 {G1 freq divider: voce indice 6} | [99]5>6
+12:19:01.174 ch01 v 160014907 {G1 freq divider: voce indice 7} | [99]6>7
+12:19:04.895 ch01 v 160014908 {G1 freq divider: voce indice 8} | [99]7>8
+12:19:08.655 ch01 v 160014909 {G1 freq divider: voce indice 9} | [99]8>9
+12:19:12.448 ch01 v 16001490A {G1 freq divider: voce indice 10} | [99]9>A
+12:19:15.918 ch01 v 160014900 {G1 freq divider: voce indice 0} | [99]A>0
+12:19:19.439 ch01 v 160014910 {G1 phase shift: voce indice 1} | [98]0>1
+12:19:22.954 ch01 v 160014920 {G1 phase shift: voce indice 2} | [98]1>2
+12:19:26.535 ch01 v 160014930 {G1 phase shift: voce indice 3} | [98]2>3
+12:19:30.006 ch01 v 160014900 {G1 phase shift: voce indice 0} | [98]3>0
+12:19:32.727 ch01 v 168014900 {G1 offset 1/2pp: interruttore (1)} | [93]0>8
+12:19:35.487 ch01 v 160014900 {G1 offset 1/2pp: interruttore (2, ripristino)} | [93]8>0
+12:19:38.284 ch01 v 45 {G1 ON} | [108]0>5
+12:19:41.665 ch01 v 41 {Monitor: interruttore (1)} | [108]5>1
+12:19:44.431 ch01 v 45 {Monitor: interruttore (2, ripristino)} | [108]1>5
+12:19:47.221 ch01 v 40 {G1 OFF} | [108]5>0
+12:19:51.341 ch01 v 160099F00 {G1 pp = 149.8} | [95]149>99F
+12:20:06.362 ch01 v 220000100 {G2 source: voce indice 1} | [100]0>2
+12:20:09.926 ch01 v 260000100 {G2 source: voce indice 2} | [100]2>6
+12:20:13.504 ch01 v 240000100 {G2 source: voce indice 3} | [100]6>4
+12:20:17.093 ch01 v 250000100 {G2 source: voce indice 4} | [100]4>5
+12:20:20.554 ch01 v 200000100 {G2 source: voce indice 0} | [100]5>0
+12:20:23.930 ch01 v 200000100 {G2 pp = 0} |
+12:20:27.357 ch01 v 200038E00 {G2 pp = 10} | [103]001>38E
+12:20:30.741 ch01 v 200005B00 {G2 pp = 1} | [103]38E>05B
+12:20:34.236 ch01 v 201005B00 {G2 waveform: voce indice 1} | [101]0>1
+12:20:37.782 ch01 v 202005B00 {G2 waveform: voce indice 2} | [101]1>2
+12:20:41.340 ch01 v 203005B00 {G2 waveform: voce indice 3} | [101]2>3
+12:20:44.939 ch01 v 204005B00 {G2 waveform: voce indice 4} | [101]3>4
+12:20:48.543 ch01 v 205005B00 {G2 waveform: voce indice 5} | [101]4>5
+12:20:52.035 ch01 v 200005B00 {G2 waveform: voce indice 0} | [101]5>0
+12:20:54.755 ch01 v 42 {G2 ON/OFF (pp 1 uA su Ib): interruttore (1)} | [108]0>2
+12:20:58.011 ch01 v 40 {G2 ON/OFF (pp 1 uA su Ib): interruttore (2, ripristino)} | [108]2>0
+12:21:02.097 ch01 v 200000100 {G2 pp = 0.01} | [104]5B>01
+12:21:28.168 ch01 w 003E7C7C041 {OVL thresh = 5} | [110]7C>3E
+12:21:31.607 ch01 w 00197C7C041 {OVL thresh = 2} | [110]3E>19
+12:21:34.998 ch01 w 007C7C7C041 {OVL thresh = 10} | [110]19>7C
+12:21:38.389 ch01 w 007C3E7C041 {AR thresh = 5} | [112]7C>3E
+12:21:41.781 ch01 w 007C197C041 {AR thresh = 2} | [112]3E>19
+12:21:45.216 ch01 w 007C7C7C041 {AR thresh = 10} | [112]19>7C
+12:21:48.598 ch01 w 007C7C3E041 {DFC thresh = 5} | [114]7C>3E
+12:21:51.993 ch01 w 007C7C19041 {DFC thresh = 2} | [114]3E>19
+12:21:55.391 ch01 w 007C7C7C041 {DFC thresh = 10} | [114]19>7C
+12:21:58.827 ch01 w 007C7C7C021 {DFC step = 0.5} | [117]4>2
+12:22:02.188 ch01 w 007C7C7C083 {DFC step = 2} | [117]21>83
+12:22:05.671 ch01 w 007C7C7C041 {DFC step = 0.99} | [117]83>41
+12:22:20.360 ch01 w 017C7C7C041 {Ovl Mode: voce indice 1} | [109]0>1
+12:22:23.911 ch01 w 027C7C7C041 {Ovl Mode: voce indice 2} | [109]1>2
+12:22:27.506 ch01 w 037C7C7C041 {Ovl Mode: voce indice 3} | [109]2>3
+12:22:30.975 ch01 q 8 {Ovl Mode: voce indice 0} | (nessun dump)
+12:22:30.996 ch01 w 007C7C7C041 {Ovl Mode: voce indice 0} | [109]3>0
+12:22:33.742 ch01 w 9 {Read Counter} |
+12:22:37.011 ch01 w 1 {Clear Counter} |
+12:23:30.608 ch01 u 000C84000F1 {Heating Time = 0.2} | [77]64>C8
+12:23:34.067 ch01 u 001F54000F1 {Heating Time = 0.5} | [76]0C8>1F5
+12:23:37.500 ch01 u 000644000F1 {Heating Time = 0.1} | [76]1F5>064
+12:23:40.223 ch01 u 000644000E1 {Heater auto: Bias OFF: interruttore (1)} | [83]F>E
+12:23:42.995 ch01 u 000644000F1 {Heater auto: Bias OFF: interruttore (2, ripristino)} | [83]E>F
+12:23:45.782 ch01 u 000644000D1 {Heater auto: Other Signals OFF: interruttore (1)} | [83]F>D
+12:23:48.544 ch01 u 000644000F1 {Heater auto: Other Signals OFF: interruttore (2, ripristino)} | [83]D>F
+12:23:51.335 ch01 u 000644000B1 {Heater auto: JJ Voltage Limit OFF: interruttore (1)} | [83]F>B
+12:23:54.101 ch01 u 000644000F1 {Heater auto: JJ Voltage Limit OFF: interruttore (2, ripristino)} | [83]B>F
+12:23:56.877 ch01 u 00064400071 {Heater auto: Amp Mode: interruttore (1)} | [83]F>7
+12:23:59.652 ch01 u 000644000F1 {Heater auto: Amp Mode: interruttore (2, ripristino)} | [83]7>F
+12:24:03.143 ch01 u 000644000F2 {Heater Wait = 2} | [84]1>2
+12:24:06.512 ch01 u 000644000F1 {Heater Wait = 1} | [84]2>1
+12:24:38.778 ch02 j 08A4 {CH2 Phib = 10} |
+12:24:42.347 ch02 j 07A0 {CH2 Phib = -5.84} | [35]8>7 [37]4>0
+12:24:45.810 ch02 q 0228D0 {CH2 I = 10} | [65]6E6>28D
+12:24:49.331 ch02 q 026E60 {CH2 I = 27.031} | [65]28D>6E6
+12:27:36.551 ch01 O 01 | (nessun dump)
+12:27:36.570 ch01 a 8 | (nessun dump)
+12:27:36.583 ch01 P 0119001500000 | (nessun dump)
+12:27:36.600 ch01 a 00780280 | (nessun dump)
+12:27:36.616 ch01 b 00 | (nessun dump)
+12:27:36.632 ch01 c 002D80 | (nessun dump)
+12:27:36.669 ch01 f 0005 | (nessun dump)
+12:27:36.711 ch01 j 080D | (nessun dump)
+12:27:36.750 ch01 m 000 | (nessun dump)
+12:27:36.762 ch01 n 0F | (nessun dump)
+12:27:36.794 ch01 n 1C | (nessun dump)
+12:27:36.830 ch01 q 02A700 | (nessun dump)
+12:27:36.842 ch01 r 0864 | (nessun dump)
+12:27:36.868 ch01 t 00 | (nessun dump)
+12:27:36.890 ch01 u 000644000F1 | (nessun dump)
+12:27:36.906 ch01 v 0000F303 | (nessun dump)
+12:27:36.922 ch01 v 160099F00 | (nessun dump)
+12:27:36.938 ch01 v 200000100 | (nessun dump)
+12:27:36.953 ch01 v 40 | (nessun dump)
+12:27:36.971 ch01 w 007C7C7C041 | (nessun dump)
+12:27:37.005 ch01 S 034 | (nessun dump)
+12:27:37.043 ch01 Q 000 | (nessun dump)
+12:27:37.066 ch01 O 00 | (nessun dump)
+12:27:37.082 ch01 P 0119000100000 | (nessun dump)
+12:27:37.107 ch02 O 01 | (nessun dump)
+12:27:37.142 ch02 a 8 | (nessun dump)
+12:27:37.160 ch02 P 0119000100000 | (nessun dump)
+12:27:37.176 ch02 a 00780280 | (nessun dump)
+12:27:37.192 ch02 b 00 | (nessun dump)
+12:27:37.209 ch02 c 0005B0 | (nessun dump)
+12:27:37.244 ch02 f 0147 | (nessun dump)
+12:27:37.289 ch02 j 07A0 | (nessun dump)
+12:27:37.326 ch02 m 000 | (nessun dump)
+12:27:37.338 ch02 n 00 | (nessun dump)
+12:27:37.369 ch02 n 1C | (nessun dump)
+12:27:37.405 ch02 q 026E60 | (nessun dump)
+12:27:37.417 ch02 r 08A0 | (nessun dump)
+12:27:37.442 ch02 t 00 | (nessun dump)
+12:27:37.453 ch02 u 000644000F1 | (nessun dump)
+12:27:37.465 ch02 v 00010B03 | (nessun dump)
+12:27:37.480 ch02 v 16007FF00 | (nessun dump)
+12:27:37.496 ch02 v 200000100 | (nessun dump)
+12:27:37.514 ch02 v 40 | (nessun dump)
+12:27:37.529 ch02 w 007C7C7C041 | (nessun dump)
+12:27:37.564 ch02 S 034 | (nessun dump)
+12:27:37.603 ch02 Q 004 | (nessun dump)
+12:27:37.625 ch02 O 00 | (nessun dump)
+12:27:37.641 ch02 P 0119000100000 | (nessun dump)
+12:27:37.668 ch03 O 01 | (nessun dump)
+12:27:37.700 ch03 a 8 | (nessun dump)
+12:27:37.721 ch03 P 0119000100000 | (nessun dump)
+12:27:37.737 ch03 a 00780280 | (nessun dump)
+12:27:37.768 ch03 b 00 | (nessun dump)
+12:27:37.785 ch03 c 004570 | (nessun dump)
+12:27:37.821 ch03 f 0152 | (nessun dump)
+12:27:37.864 ch03 j 04DF | (nessun dump)
+12:27:37.901 ch03 m 000 | (nessun dump)
+12:27:37.913 ch03 n 00 | (nessun dump)
+12:27:37.945 ch03 n 1C | (nessun dump)
+12:27:37.981 ch03 q 029B70 | (nessun dump)
+12:27:37.993 ch03 r 086E | (nessun dump)
+12:27:38.021 ch03 t 00 | (nessun dump)
+12:27:38.041 ch03 u 000644000F1 | (nessun dump)
+12:27:38.056 ch03 v 0000F303 | (nessun dump)
+12:27:38.072 ch03 v 16007BA00 | (nessun dump)
+12:27:38.089 ch03 v 200000100 | (nessun dump)
+12:27:38.105 ch03 v 40 | (nessun dump)
+12:27:38.120 ch03 w 007C7C7C041 | (nessun dump)
+12:27:38.158 ch03 S 034 | (nessun dump)
+12:27:38.193 ch03 Q 000 | (nessun dump)
+12:27:38.204 ch03 O 00 | (nessun dump)
+12:27:38.216 ch03 P 0119000100000 | [6]5>0 [9]000>2D8 [21]0>5 [37]0>D [47]0F>FC [65]51C>A70 [70]A7>64 [157]15>01
+12:27:38.510 ch01 v 40 | (nessun dump)
+12:27:38.515 ch01 O 01 | (nessun dump)
+12:27:38.633 ch01 O 00 | (nessun dump)
+12:27:38.646 ch02 O 01 | (nessun dump)
+12:27:38.761 ch02 O 00 | (nessun dump)
+12:27:38.773 ch03 O 01 | (nessun dump)
+12:27:38.890 ch03 O 00 |
