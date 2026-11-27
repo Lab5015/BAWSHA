@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from squidctl import xxf1  # noqa: E402
 from squidctl.scope import DEFAULT_RESOURCE, Scope  # noqa: E402
+from squidctl import vphi  # noqa: E402
 
 DATA = ROOT / "data"   # sovrascritto da --data-dir
 MAX_PTS = 5000
@@ -52,10 +53,14 @@ class App:
         self.elec_err = None
         self.running = True
         self.armed = False
-        self.corr50 = False       # divisione per 2 (acquireVphi.py): non serve, ingresso diretto 1X
+        # ÷2 attivo: uscita Magnicon con 50 ohm in serie, segnale HF letto su 50 ohm -> le tracce
+        # sono riferite al carico adattato (meta' della tensione a vuoto misurata a 1 Mohm)
+        self.corr50 = True
         self.last = None          # ultimo record completo (per il salvataggio)
         self.status = {}          # ultimo stato elettronica per canale
         self.status_period = 2.0
+        self.vphi_hw = 0.035      # semiampiezza della finestra del fit di VPhi [Phi0]
+        self.last_vphi = None     # analisi V-Phi dell'ultimo record (salvata nell'h5)
         self.connect_scope()
         self.connect_elec()
 
@@ -102,7 +107,12 @@ class App:
 
     # ------------------------------------------------------------- thread
     def scope_thread(self):
+        t_retry = 0.0
         while True:
+            if self.scope is None and time.monotonic() - t_retry > 5:
+                t_retry = time.monotonic()   # riconnessione automatica ogni 5 s
+                self.connect_scope()
+                self.push(self.info())
             if not (self.running and self.scope):
                 time.sleep(0.2)
                 continue
@@ -117,10 +127,41 @@ class App:
                     msg[f"CH{c}"] = np.round(v[::step], 6).tolist()
                     msg["meta"][f"CH{c}_stats"] = {"mean": float(v.mean()), "std": float(v.std()),
                                                    "vpp": float(np.ptp(v))}
+                msg["step"] = step
+                vp = self.analyze_vphi(r)
+                self.last_vphi = vp
+                if vp:
+                    msg["vphi"] = vp
                 self.push(msg)
             except Exception as e:  # noqa: BLE001
                 self.push({"type": "error", "src": "scope", "msg": repr(e)})
                 time.sleep(1.0)
+
+    def analyze_vphi(self, r):
+        """V-Phi del canale con il monitor acceso (uno solo), sul record r.
+        L'analisi usa la tensione a vuoto (traccia x2 se il ÷2 e' attivo) e riporta anche
+        VPhi su 50 ohm (uscita Magnicon con 50 ohm in serie: meta' della tensione a vuoto)."""
+        mon = [c for c, st in sorted(self.status.items()) if st["params"]["gen_monitor_on"]]
+        if not mon:
+            return None
+        if len(mon) > 1:
+            return {"error": f"monitor acceso su piu' canali ({mon}): CH4 non e' una rampa"}
+        c = mon[0]
+        p = self.status[c]["params"]
+        g1 = p["gen1"]
+        if not p["gen1_on"] or g1["source"] != "Phib" or g1["wave"] != "triangle":
+            return {"ch": c, "error": "serve il generatore 1 acceso, triangolare, su Phib"}
+        k = 2.0 if self.corr50 else 1.0
+        try:
+            a = vphi.analyze(r["t"], r[f"CH{c}"] * k, r["CH4"] * k, pp_uA=g1["amp_pp"],
+                             halfwidth=self.vphi_hw)
+        except ValueError as e:
+            return {"ch": c, "error": str(e)}
+        a.update(ch=c, halfwidth=self.vphi_hw, disp_factor=1.0 / k, pp_uA=g1["amp_pp"],
+                 VPhi_50ohm=a["VPhi_V_per_Phi0"] / 2, VPhi_50ohm_err=a["VPhi_err"] / 2,
+                 Ib_uA=p["Ib_uA"], Vb_uV=p["Vb_uV"], Phib_uA=p["Phib_uA"],
+                 navg=r["meta"].get("navg", 1), t_acq=r["meta"]["t_acq"])
+        return a
 
     def elec_thread(self):
         while True:
@@ -146,6 +187,12 @@ class App:
             if not self.running and self.scope:
                 self.scope.run()
             return self.info()
+        if cmd == "vphi_cfg":
+            hw = float(m["halfwidth"])
+            if not 0.005 <= hw <= 0.25:
+                raise ValueError("finestra fuori da [0.005, 0.25] Phi0")
+            self.vphi_hw = hw
+            return {"type": "ok", "msg": f"finestra fit VPhi = +-{hw} Phi0"}
         if cmd == "corr50":
             self.corr50 = bool(m["on"])
             return self.info()
@@ -252,6 +299,8 @@ class App:
             for c in range(1, 5):
                 g.create_dataset(f"CH{c}", data=r[f"CH{c}"])
             g.attrs["note"] = note
+            if self.last_vphi:
+                g.attrs["vphi"] = json.dumps(self.last_vphi)
             g.attrs["correction_50ohm"] = self.corr50
             g.attrs["scope_meta"] = json.dumps(r["meta"])
             try:

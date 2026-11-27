@@ -25,8 +25,9 @@ main{padding:10px 14px;display:grid;gap:12px}
 .plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:900px){.plots{grid-template-columns:1fr}}
 .card h2 button,.card h2 input,.card h2 select{font-weight:400;font-size:12px}
+button.mini{font-size:11px;padding:0 5px;margin-left:6px;line-height:16px}
 .plotbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
-.plotbox .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);padding:0 4px 4px}
+.plotbox .hd{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);padding:0 4px 4px}
 .plotbox .hd b{font-size:13px}
 canvas{width:100%;height:240px;display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -60,6 +61,8 @@ table.sc td,table.sc th{padding:3px 6px;border-bottom:1px solid #23272e;text-ali
   <label title="Media hardware dell'oscilloscopio: serve un trigger stabile (CH4, monitor acceso)">medie <select id="sAvg"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></label>
   <select id="sView"><option value="t">vista: tempo</option><option value="xy">vista: XY (vs CH4)</option></select>
   <label><input type="checkbox" id="cOverlay" checked> CH4 sovrapposto</label>
+  <label title="In vista XY: retta di pendenza VΦ nel punto di lavoro (canale con il monitor acceso)"><input type="checkbox" id="cWP" checked> retta WP</label>
+  <label title="Semiampiezza della finestra del fit di VΦ attorno al punto di lavoro">fit ±<input type="number" id="iHW" value="0.035" step="0.005" min="0.005" max="0.25" class="small"> Φ0</label>
   <input id="iName" placeholder="file (snapshots)" style="width:120px">
   <input id="iNote" placeholder="nota" style="width:140px">
   <button id="bSave">salva</button>
@@ -117,7 +120,7 @@ function connect(){
     const m=JSON.parse(ev.data);
     if(m.id && pending[m.id]){ pending[m.id](m); delete pending[m.id]; }
     if(m.ok===false){ log(m.msg,"err"); return; }
-    if(m.type==="wave"){ wave=m; draw(); }
+    if(m.type==="wave"){ wave=m; draw(); selftest(); }
     else if(m.type==="status") showStatus(m);
     else if(m.type==="info") showInfo(m);
     else if(m.type==="scope_settings") showScope(m);
@@ -155,7 +158,7 @@ function plot(cv, series, o){
   const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
   const L=56,R=10,T=8,B=30, pw=W-L-R, ph=H-T-B;
   let xs=[],ys=[];
-  const prim=series.filter(s=>!s.secondary);
+  const prim=series.filter(s=>!s.secondary && !s.noscale);
   for(const s of prim){ xs.push(Math.min(...s.x),Math.max(...s.x)); ys.push(Math.min(...s.y),Math.max(...s.y)); }
   let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const pad=(y1-y0)*0.06||Math.abs(y0)*0.1||0.01; y0-=pad; y1+=pad;
@@ -169,6 +172,12 @@ function plot(cv, series, o){
   g.textAlign="center"; g.fillText(o.xlabel,L+pw/2,H-10);
   g.save(); g.translate(12,T+ph/2); g.rotate(-Math.PI/2); g.fillText(o.ylabel,0,0); g.restore();
   g.save(); g.beginPath(); g.rect(L,T,pw,ph); g.clip();
+  if(o.zero){ // assi del punto di lavoro
+    g.strokeStyle=cssv("--muted"); g.globalAlpha=.6; g.setLineDash([2,3]);
+    if(x0<0&&x1>0){ g.beginPath(); g.moveTo(X(0),T); g.lineTo(X(0),T+ph); g.stroke(); }
+    if(y0<0&&y1>0){ g.beginPath(); g.moveTo(L,Y(0)); g.lineTo(L+pw,Y(0)); g.stroke(); }
+    g.setLineDash([]); g.globalAlpha=1;
+  }
   for(const s of series){
     let yy=s.y;
     if(s.secondary){ // riscalato sul range dell'asse primario
@@ -177,48 +186,135 @@ function plot(cv, series, o){
     }
     g.strokeStyle=s.color.startsWith("var")?cssv(s.color.slice(4,-1)):s.color;
     g.globalAlpha=s.alpha||1; g.lineWidth=s.lw||1.2; g.setLineDash(s.dash||[]);
-    if(s.dots){ g.fillStyle=g.strokeStyle; for(let i=0;i<s.x.length;i++) g.fillRect(X(s.x[i])-1,Y(yy[i])-1,2,2); }
+    const ds=s.ds||2;
+    if(s.dots){ g.fillStyle=g.strokeStyle; for(let i=0;i<s.x.length;i++) g.fillRect(X(s.x[i])-ds/2,Y(yy[i])-ds/2,ds,ds); }
     else { g.beginPath(); for(let i=0;i<s.x.length;i++){ const px=X(s.x[i]),py=Y(yy[i]); i?g.lineTo(px,py):g.moveTo(px,py);} g.stroke(); }
   }
   g.restore(); g.globalAlpha=1; g.setLineDash([]);
+  if(o.notes && o.notes.length){ // riquadro con i valori, in alto a sinistra
+    g.font="12px system-ui"; g.textAlign="left"; g.textBaseline="top";
+    const wmax=Math.max(...o.notes.map(n=>g.measureText(n).width));
+    g.fillStyle=cssv("--bg"); g.globalAlpha=.8; g.fillRect(L+6,T+4,wmax+12,o.notes.length*16+6); g.globalAlpha=1;
+    o.notes.forEach((n,i)=>{ g.fillStyle=i===0?cssv("--text"):cssv("--muted"); g.fillText(n,L+12,T+8+i*16); });
+  }
 }
 
+const plotData={};   // per canale: dati dell'ultimo grafico disegnato (per CSV e PNG)
+const lastVphi={};   // per canale: ultima analisi V-Phi valida
 function buildPlots(){
   const P=$("plots"); P.innerHTML="";
   const names={1:"SQUID 1",2:"SQUID 2",3:"SQUID 3",4:"generatore"};
   for(const c of [1,2,3,4]){
-    P.insertAdjacentHTML("beforeend",`<div class="plotbox"><div class="hd"><span><span class="dot" style="background:${COL[c]}"></span><b>CH${c}</b> ${names[c]}</span><span id="st${c}"></span></div><canvas id="cv${c}"></canvas></div>`);
+    P.insertAdjacentHTML("beforeend",`<div class="plotbox"><div class="hd"><span><span class="dot" style="background:${COL[c]}"></span><b>CH${c}</b> ${names[c]}
+      <button class="mini" onclick="savePNG(${c})" title="Salva l'immagine del grafico">PNG</button><button class="mini" onclick="saveCSV(${c})" title="Salva i dati del grafico">CSV</button></span><span id="st${c}"></span></div><canvas id="cv${c}"></canvas></div>`);
   }
+}
+const f3=(v,d=3)=>v==null?"–":v.toFixed(d);
+// VPhi in evidenza nella stessa convenzione delle tracce: su 50 ohm se il ÷2 e' attivo, altrimenti a vuoto
+function vpMain(v){ const h=v.disp_factor<1; return {val:h?v.VPhi_50ohm:v.VPhi_V_per_Phi0, err:h?v.VPhi_50ohm_err:v.VPhi_err,
+  lab:h?"su 50 Ω":"a vuoto", alt:h?`${f3(v.VPhi_V_per_Phi0,2)} a vuoto`:`${f3(v.VPhi_50ohm,2)} su 50 Ω`}; }
+function vpHTML(c){ const v=lastVphi[c]; if(!v) return "–"; const q=vpMain(v); return `<b>${f3(q.val,2)}±${f3(q.err,2)} V/Φ0</b> ${q.lab} · ${q.alt} <span style="color:var(--muted)">(${v.when}, ±${v.halfwidth} Φ0)</span>`; }
+function vphiLines(v){
+  const q=vpMain(v);
+  return [`VΦ(WP) = ${f3(q.val,2)} ± ${f3(q.err,2)} V/Φ0 ${q.lab} · ${q.alt}`,
+          `V(WP) = ${f3(v.V_wp*v.disp_factor*1e3,1)} mV · fit ±${v.halfwidth} Φ0 (${v.fit_npt} punti, rms ${f3(v.fit_rms_V*1e3,1)} mV)`,
+          `max |dV/dΦ| = ${f3(Math.abs(v.max_slope_V_per_Phi0*v.disp_factor),2)} V/Φ0 a ${v.max_slope_at_Phi0>=0?"+":""}${f3(v.max_slope_at_Phi0,3)} Φ0 dal WP`,
+          `Φ0 = ${f3(v.period_uA,1)} µA di Phib · Ib ${f3(v.Ib_uA,2)} µA · Vb ${f3(v.Vb_uV,1)} µV · Phib ${f3(v.Phib_uA,2)} µA`+(v.navg>1?` · ${v.navg} medie`:"")];
 }
 function draw(){
   if(!wave) return;
-  const view=$("sView").value, ov=$("cOverlay").checked, t=wave.t;
+  const view=$("sView").value, ov=$("cOverlay").checked, t=wave.t, step=wave.step||1;
   const tspan=t[t.length-1]-t[0];
   const [xk,xu]= tspan<2e-3?[1e6,"µs"]:tspan<2?[1e3,"ms"]:[1,"s"];
+  const vp=wave.vphi, vok=vp && !vp.error;
+  if(vok) lastVphi[vp.ch]={...vp, when:new Date().toLocaleTimeString()};
   for(const c of [1,2,3,4]){
     const s=wave.meta[`CH${c}_stats`], clip=wave.meta[`CH${c}_clip`];
     const na=wave.meta.navg||1, unsync=na>1&&wave.meta.forced;
-    $("st"+c).innerHTML=(na>1?`<b>${na} medie</b> · `:"")+(unsync?'<span class="err">trigger forzato: media non sincronizzata</span> · ':"")+
+    let hdr=(na>1?`<b>${na} medie</b> · `:"")+(unsync?'<span class="err">trigger forzato: media non sincronizzata</span> · ':"")+
       `media ${(s.mean*1e3).toFixed(1)} mV · σ ${(s.std*1e3).toFixed(2)} mV · pp ${(s.vpp*1e3).toFixed(1)} mV · lsb ${(wave.meta[`CH${c}_lsb`]*1e3).toFixed(1)} mV`+(clip?' · <span class="err">CLIP</span>':"");
-    const cv=$("cv"+c);
-    if(view==="xy" && c<4){
-      // monitor MON/BRC: 1 Vpp fisso <-> ampiezza pp impostata, centrato sul Phib in continua
+    if(vok && vp.ch===c){ const q=vpMain(vp); hdr=`<b style="color:var(--text)">VΦ ${f3(q.val,2)}±${f3(q.err,2)} V/Φ0</b> ${q.lab} (${q.alt}) · `+hdr; }
+    else if(vp && vp.error && vp.ch===c) hdr=`<span class="err">VΦ: ${vp.error}</span> · `+hdr;
+    $("st"+c).innerHTML=hdr;
+    const cv=$("cv"+c), V=wave["CH"+c];
+    if(view==="xy" && c<4 && vok && vp.ch===c && $("cWP").checked){
+      // flusso: sul fronte dal tempo (fit della rampa), altrove dal monitor (piu' rumoroso)
+      const df=vp.disp_factor, i0=Math.ceil(vp.seg[0]/step), i1=Math.floor(vp.seg[1]/step);
+      const f0=Math.ceil(vp.fit[0]/step), f1=Math.floor(vp.fit[1]/step);
+      const phiAll=wave.CH4.map(r=>(r/df-vp.ramp_center_V)*vp.phi_per_ramp_V);
+      const phiT=t.map(tt=>(tt-vp.t_wp)*vp.phi_per_s);
+      const xe=phiT.slice(i0,i1+1), ye=V.slice(i0,i1+1), xf=phiT.slice(f0,f1+1), yf=V.slice(f0,f1+1);
+      const lx=[-0.3,0.3], ly=lx.map(x=>(vp.V_wp+vp.VPhi_V_per_Phi0*x)*df);
+      plot(cv,[{x:phiAll,y:V,color:"var(--muted)",dots:true,alpha:.25},
+               {x:xe,y:ye,color:COL[c],dots:true},
+               {x:xf,y:yf,color:"#ff4fd8",dots:true,ds:4},
+               {x:lx,y:ly,color:"#ff5040",lw:2,dash:[6,4],noscale:true}],
+           {xlabel:`Φ − Φ(WP) [Φ0]   (fronte di salita a colori, fit in magenta, retta = VΦ al WP)`,ylabel:`CH${c} [V]`,xk:1,zero:true,notes:vphiLines(vp)});
+      plotData[c]={kind:"vphi",vp,cols:["t_s","CH4_V","phi_Phi0","V","on_edge","in_fit"],
+        rows:t.map((tt,i)=>{ const e=i>=i0&&i<=i1; return [tt,wave.CH4[i],e?phiT[i]:phiAll[i],V[i],e?1:0,(i>=f0&&i<=f1)?1:0]; })};
+    } else if(view==="xy" && c<4){
       const p=elStatus[c];
       const nmon=Object.values(elStatus).filter(s=>s.gen_monitor_on).length;
       if(nmon===1 && p && p.gen_monitor_on && p.gen1_on && p.gen1.source==="Phib" && p.gen1.amp_pp){
         const k=p.gen1.amp_pp/1.0, x=wave.CH4.map(v=>p.Phib_uA+v*k);
-        plot(cv,[{x,y:wave["CH"+c],color:COL[c],dots:true}],{xlabel:`Phib [µA] (rampa ${p.gen1.amp_pp.toFixed(0)} µA pp su ${p.Phib_uA.toFixed(2)})`,ylabel:`CH${c} [V]`,xk:1});
+        plot(cv,[{x,y:V,color:COL[c],dots:true}],{xlabel:`Phib [µA] (rampa ${p.gen1.amp_pp.toFixed(0)} µA pp su ${p.Phib_uA.toFixed(2)})`,ylabel:`CH${c} [V]`,xk:1});
+        plotData[c]={kind:"xy",cols:["t_s","CH4_V","Phib_uA","V"],rows:t.map((tt,i)=>[tt,wave.CH4[i],x[i],V[i]])};
       } else {
         const mon=Object.entries(elStatus).filter(([k,s])=>s.gen_monitor_on).map(([k])=>"ch"+k);
         const why=mon.length>1?` — monitor acceso su ${mon.join(", ")}: CH4 è la loro somma`:mon.length?` — monitor su ${mon[0]}, non su ch${c}`:"";
-        plot(cv,[{x:wave.CH4,y:wave["CH"+c],color:COL[c],dots:true}],{xlabel:"CH4 [V]"+why,ylabel:`CH${c} [V]`,xk:1});
+        plot(cv,[{x:wave.CH4,y:V,color:COL[c],dots:true}],{xlabel:"CH4 [V]"+why,ylabel:`CH${c} [V]`,xk:1});
+        plotData[c]={kind:"xy",cols:["t_s","CH4_V","V"],rows:t.map((tt,i)=>[tt,wave.CH4[i],V[i]])};
       }
     } else {
-      const ser=[{x:t,y:wave["CH"+c],color:COL[c]}];
+      const ser=[{x:t,y:V,color:COL[c]}];
       if(ov && c<4) ser.unshift({x:t,y:wave.CH4,color:COL[4],secondary:true,alpha:.45,dash:[4,3],lw:1});
       plot(cv,ser,{xlabel:`t [${xu}]`,ylabel:`CH${c} [V]`,xk});
+      plotData[c]={kind:"time",cols:c<4?["t_s",`CH${c}_V`,"CH4_V"]:["t_s","CH4_V"],rows:t.map((tt,i)=>c<4?[tt,V[i],wave.CH4[i]]:[tt,V[i]])};
     }
+    if(plotData[c]) plotData[c].meta={time:new Date().toISOString(),view,navg:na,step,corr50:!!info.corr50,elec:elStatus[c<4?c:0]};
   }
+  for(const c of [1,2,3]){ const e=$("vp"+c); if(e) e.innerHTML=vpHTML(c); }
+}
+
+// ------------------------------------------------- esportazione grafici
+function stamp(){ const d=new Date(), z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}`; }
+function download(name, href){ const a=document.createElement("a"); a.href=href; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function savePNG(c){ const pd=plotData[c]||{}; download(`CH${c}_${pd.kind||"plot"}_${stamp()}.png`, pngURL(c)); }
+function pngURL(c){
+  const cv=$("cv"+c), pd=plotData[c]||{}, dpr=window.devicePixelRatio||1;
+  const lines=[`CH${c} ${c<4?"SQUID "+c:"generatore"} · ${new Date().toLocaleString()} · vista ${pd.meta?.view==="xy"?"XY":"tempo"}`];
+  const p=elStatus[c]; if(c<4 && p) lines.push(`${p.mode} · Ib ${f3(p.Ib_uA,2)} µA · Vb ${f3(p.Vb_uV,1)} µV · Phib ${f3(p.Phib_uA,2)} µA · PhiX ${f3(p.PhiX_uA,2)} µA · I ${f3(p.I_uA,2)} µA`);
+  if(pd.meta && pd.meta.navg>1) lines.push(`${pd.meta.navg} medie`);
+  const hh=(lines.length*18+10)*dpr, out=document.createElement("canvas");
+  out.width=cv.width; out.height=cv.height+hh;
+  const g=out.getContext("2d"); g.fillStyle=cssv("--panel"); g.fillRect(0,0,out.width,out.height);
+  g.scale(dpr,dpr); g.font="13px system-ui"; g.textBaseline="top";
+  lines.forEach((l,i)=>{ g.fillStyle=i?cssv("--muted"):cssv("--text"); g.fillText(l,10,6+i*18); });
+  g.setTransform(1,0,0,1,0,0); g.drawImage(cv,0,hh);
+  return out.toDataURL("image/png");
+}
+function saveCSV(c){ const pd=plotData[c]; if(!pd){ log("nessun dato da salvare","err"); return; }
+  download(`CH${c}_${pd.kind}_${stamp()}.csv`, URL.createObjectURL(new Blob([csvText(c)],{type:"text/csv"}))); }
+function csvText(c){
+  const pd=plotData[c];
+  const head=[`# CH${c} ${c<4?"SQUID "+c:"generatore"}, ${pd.meta.time}, vista ${pd.meta.view}, medie ${pd.meta.navg}, decimazione ${pd.meta.step}`,
+              pd.meta.corr50?`# tensioni riferite a 50 Ohm: misura a 1 MOhm (tensione a vuoto) divisa per 2`:`# tensioni come misurate dall'oscilloscopio a 1 MOhm (tensione a vuoto)`];
+  const p=pd.meta.elec; if(p) head.push(`# ${p.mode} Ib_uA=${p.Ib_uA} Vb_uV=${p.Vb_uV} Phib_uA=${p.Phib_uA} PhiX_uA=${p.PhiX_uA} I_uA=${p.I_uA}`);
+  if(pd.vp){ const v=pd.vp;
+    head.push(`# VPhi_open_V_per_Phi0=${v.VPhi_V_per_Phi0} VPhi_open_err=${v.VPhi_err} VPhi_50ohm_V_per_Phi0=${v.VPhi_50ohm} VPhi_50ohm_err=${v.VPhi_50ohm_err} V_wp_open_V=${v.V_wp} halfwidth_Phi0=${v.halfwidth} fit_npt=${v.fit_npt}`);
+    head.push(`# period_uA=${v.period_uA} max_slope_V_per_Phi0=${v.max_slope_V_per_Phi0} max_slope_at_Phi0=${v.max_slope_at_Phi0} pp_uA=${v.pp_uA}`);
+    head.push(`# phi_Phi0: sul fronte (on_edge=1) dal tempo, altrove dal monitor CH4`); }
+  const body=pd.rows.map(r=>r.map(x=>typeof x==="number"?+x.toPrecision(8):x).join(","));
+  return [...head, pd.cols.join(","), ...body].join("\n")+"\n";
+}
+// autotest dell'esportazione: http://localhost:8765/?selftest=1 scrive l'esito nel log
+let selftestDone=false;
+function selftest(){
+  if(selftestDone || !new URLSearchParams(location.search).get("selftest")) return; selftestDone=true;
+  for(const c of [1,2,3,4]){ try{ const t=csvText(c), u=pngURL(c); const L=t.split("\n");
+    log(`selftest CH${c}: CSV ${L.length} righe, colonne [${L.find(l=>!l.startsWith("#"))}], ${L.filter(l=>l.startsWith("# VPhi")).length?"con VPhi":"senza VPhi"} · PNG ${u.length} byte (${u.slice(0,15)})`,"okm"); }
+    catch(e){ log(`selftest CH${c}: ERRORE ${e}`,"err"); } }
+  const first=csvText(1).split("\n").slice(0,7).join(" | "); log("CSV CH1: "+first.slice(0,400));
 }
 
 // ----------------------------------------------------- pannelli SQUID
@@ -267,6 +363,7 @@ function showStatus(m){
     ["amplificatore",`gain ${p.amp_gain} · ${p.amp_bw} · GBP idx ${p.gbp_index}`],
     ["gen 1",`${yes(p.gen1_on)} · ${g.source} ${g.wave} ${g.amp_pp??g.amp_code} pp · div ${g.div_index} · monitor ${yes(p.gen_monitor_on)}`],
     ["ADC",`T ${a.T_C?.toFixed(1)} °C · V−Vb ${a.V_minus_Vb_uV} µV · OUT ${a.OUT_V} V`],
+    ["VΦ al WP",`<span id="vp${c}">${vpHTML(c)}</span>`],
     ["a / dump",`<span style="font:11px ui-monospace,monospace" title="${m.dump}">${p.a_raw} · int.reset ${yes(p.int_reset)} · dummy ${yes(p.a_bits.SquidDummy)}</span>`],
   ].map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("");
   // precompila i controlli solo se vuoti (non sovrascrive cio' che l'utente sta scrivendo)
@@ -344,7 +441,10 @@ $("bArm").onclick=()=>cmd({cmd:"arm",on:!info.armed});
 $("bRecElec").onclick=()=>{log("riconnessione elettronica…"); cmd({cmd:"reconnect",what:"elec"});};
 $("bSave").onclick=async()=>{ const r=await cmd({cmd:"save",name:$("iName").value,note:$("iNote").value}); if(r.ok) log(r.msg,"okm"); };
 $("sAvg").onchange=async e=>{ const r=await cmd({cmd:"scope_set",kind:"average",n:parseInt(e.target.value)}); if(r.ok) log(`oscilloscopio: ${e.target.value==="1"?"media disattivata":e.target.value+" medie"}`,"okm"); };
-$("sView").onchange=draw; $("cOverlay").onchange=draw;
+$("sView").onchange=draw;
+$("cWP").onchange=draw;
+if(new URLSearchParams(location.search).get("view")==="xy") $("sView").value="xy";   // es. http://localhost:8765/?view=xy
+$("iHW").onchange=async e=>{ const r=await cmd({cmd:"vphi_cfg",halfwidth:parseFloat(e.target.value)}); if(r.ok) log(r.msg,"okm"); }; $("cOverlay").onchange=draw;
 $("bScRead").onclick=()=>cmd({cmd:"scope_settings"});
 $("bAuto").onclick=()=>cmd({cmd:"scope_set",kind:"autoscale",chs:[1,2,3,4]});
 document.querySelector("[data-h]").onclick=()=>cmd({cmd:"scope_set",kind:"horizontal",values:{scale:parseFloat($("hScale").value)}});

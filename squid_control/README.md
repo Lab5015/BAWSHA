@@ -81,8 +81,29 @@ with Scope() as s:
   segnala "media non sincronizzata".
 - Durante l'acquisizione il TBS è in sequenza singola e riporta il trigger in NORMAL; torna AUTO
   alla chiusura del server o con stop.
-- "÷2 (50 Ω)": divisione per 2 di `acquireVphi.py`, spenta di default. A 1 MΩ l'oscilloscopio
-  misura la tensione a vuoto dell'uscita; il ÷2 vale solo per riferire la misura a un carico di
-  50 Ω, e solo se l'uscita ha 50 Ω in serie (non ancora misurato).
+- "÷2 (50 Ω)": attivo di default. A 1 MΩ l'oscilloscopio misura la tensione a vuoto; l'uscita
+  Magnicon ha 50 Ω in serie e il segnale HF viene letto su 50 Ω, dove arriva metà tensione.
+  Con il ÷2 tracce e file sono riferiti al carico da 50 Ω, come in `acquireVphi.py`.
 - Dati a 2 byte: il TBS dichiara `BYT_Or MSB` ma invia prima il byte meno significativo
   (verificato).
+
+## Punto di lavoro e VΦ
+
+Con il generatore 1 su Phib (triangolare) e il monitor acceso su un solo canale, il server
+analizza ogni record (`squidctl/vphi.py`). In vista XY la pagina mostra la curva in funzione di
+Φ − Φ(WP) [Φ0], la retta di pendenza VΦ nel punto di lavoro e i valori principali. I pulsanti
+PNG e CSV di ogni grafico salvano immagine e dati. L'analisi viene salvata anche nell'h5
+(attributo `vphi`).
+
+- Punto di lavoro: centro della rampa sul fronte di salita, cioè il Phib in continua.
+- Flusso dal tempo (fit lineare della rampa), Φ0 dal periodo della curva (autocorrelazione
+  non distorta); VΦ da un fit lineare entro ±0,035 Φ0 (regolabile, "fit ±").
+- VΦ è riportato a vuoto e su 50 Ω (= a vuoto / 2, uscita Magnicon con 50 Ω in serie). Il valore
+  in evidenza segue il ÷2, attivo di default.
+- Confronto con `find_vphi` di `scripts/acquireVphi.py` sui file della Run10 da 2000 punti:
+  accordo entro ~5% sui punti di lavoro buoni. Su record lunghi (20000 punti) la finestra di
+  ±15 punti di `find_vphi` è troppo stretta (sotto il passo dell'ADC); qui la finestra è in Φ0.
+- Test con soluzione nota: `python tests/test_vphi.py` (curva sinusoidale sintetica e toy MC).
+  L'errore su VΦ viene dal fit e non include l'incertezza su Φ0 e sul WP: è sottostimato di
+  circa il 20% (larghezza del pull 1,18 sul toy MC).
+- Avvio della pagina direttamente in XY: `http://localhost:8765/?view=xy`.

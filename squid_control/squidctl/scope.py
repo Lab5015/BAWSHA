@@ -27,9 +27,19 @@ class Scope:
         self.instr = rm.open_resource(resource)
         self.instr.read_termination = "\n"
         self.instr.write_termination = "\n"
-        self.instr.timeout = timeout_ms
         self.lock = threading.Lock()
+        # svuota eventuali risposte rimaste nel buffer (es. un CURVe? interrotto da un
+        # programma chiuso a meta' trasferimento: i byte binari finirebbero nella risposta a *IDN?)
+        self.instr.timeout = 300
+        for _ in range(200):
+            try:
+                self.instr.read_raw()
+            except pyvisa.errors.VisaIOError:
+                break
+        self.instr.timeout = timeout_ms
         self.idn = self.instr.query("*IDN?").strip()
+        if not self.idn.startswith("TEKTRONIX"):
+            raise IOError(f"risposta inattesa a *IDN?: {self.idn[:60]!r}")
         mode = self.instr.query("ACQuire:MODe?").strip().upper()
         self.navg = int(self.instr.query("ACQuire:NUMAVg?")) if mode.startswith("AVE") else 1
 
