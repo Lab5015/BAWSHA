@@ -75,7 +75,10 @@ with Scope() as s:
   `scripts/acquireVphi.py` usa ancora il socket: non interromperlo durante l'acquisizione.
 - Registro Q del canale 2: cifra 1 = 4 (bit non decodificato, probabilmente "Phio to zero",
   voce n/a su questo modello). È nell'immagine dei registri salvata nei `.stp` del canale 2
-  almeno dal 09/11/2026 e SQUIDViewer lo riscrive a ogni caricamento del setup.
+  almeno dal 09/11/2026 e SQUIDViewer lo riscrive a ogni caricamento del setup. Provato
+  il 27/11/2026 in modo AMP (Q=04 → 00 → 04, generatore su Phib): curva V–Φ, periodo e V(WP)
+  invariati entro il rumore (V(WP) entro 4 mV, cioè < 0,003 Φ0), nessun altro registro
+  cambiato. Lasciato a 04. Non provato in FLL.
 - Le scritture verso l'elettronica sono bloccate finché non si arma l'interfaccia
   ("scritture: OFF" → "ARMATE"). Ogni scrittura viene riletta dal dump `z8` e registrata
   in `data/actions.log`.
