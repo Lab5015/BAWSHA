@@ -5,3 +5,5 @@ pyserial==3.5
 PyVISA==1.11.3
 PyVISA-py==0.5.2
 tornado>=6
+scipy               # PSD (squidctl/noise.py)
+websocket-client    # script di tools/wp

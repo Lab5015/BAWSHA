@@ -8,6 +8,9 @@ Il protocollo seriale dell'elettronica non è documentato da Magnicon: è stato 
 traffico USB di SQUIDViewer (`docs/protocollo_magnicon_xxf1.md`). Le scale fisiche sono
 ricavate da pochi punti, quindi approssimate.
 
+Per usare l'interfaccia e calibrare il punto di lavoro: [docs/guida_interfaccia.md](docs/guida_interfaccia.md).
+Stato del lavoro e prossimi passi: [docs/HANDOFF_2026-11-27.md](docs/HANDOFF_2026-11-27.md).
+
 ## Collegamenti
 
 | Strumento | Collegamento | Note |
@@ -30,8 +33,9 @@ ricavate da pochi punti, quindi approssimate.
 | `tests/test_xxf1_offline.py` | test del protocollo sulle catture (senza hardware) |
 | `tests/check_xxf1_readonly.py` | primo contatto con l'elettronica, solo letture |
 | `setup/` | regola udev e script di installazione (sudo, una volta per macchina) |
-| `docs/` | `HANDOFF.md` (lavoro di ricostruzione su Windows) e riferimento del protocollo |
+| `docs/` | `guida_interfaccia.md` (guida per gli utenti: pagina e calibrazione del WP), `HANDOFF_2026-11-27.md` (stato e prossimi passi), `HANDOFF.md` (ricostruzione su Windows), riferimento del protocollo |
 | `captures/` | trascrizioni delle catture USB e setup `.stp` di esempio, usati dai test |
+| `tools/wp/` | script di ottimizzazione del punto di lavoro via server: scan, grid, wp, save_state, restore_state, phix_scan |
 | `tools/` | script PowerShell usati per pilotare SQUIDViewer durante le catture |
 | `data/` | output locale dell'interfaccia (`*.h5`, `actions.log`), escluso da git |
 
