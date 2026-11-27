@@ -11,6 +11,13 @@ Differenze rispetto all'originale:
   chiamato in rapida successione.
 
 Assegnazione: CH1..CH3 = uscite SQUID 1..3, CH4 = monitor del generatore.
+
+Connessione: VXI-11 (TCPIP::...::INSTR) e non il socket grezzo sulla porta 4000.
+Sul socket, se il client si chiude con risposte non ancora lette (programma interrotto
+a meta' di una query o di un CURVe?), il TBS smette di rispondere a tutti i comandi e si
+sblocca solo riavviandolo (riprodotto il 27/11/2026). Su VXI-11 lo stesso abbandono lascia
+lo strumento in attesa, ma un device clear lo ripristina: per questo la connessione
+comincia sempre con un clear. Costo: ~95 ms invece di ~57 ms per CURVe? da 2000 punti.
 """
 import threading
 import time
@@ -18,7 +25,7 @@ import time
 import numpy as np
 import pyvisa
 
-DEFAULT_RESOURCE = "TCPIP::100.100.100.3::4000::SOCKET"
+DEFAULT_RESOURCE = "TCPIP::100.100.100.3::INSTR"
 
 
 class Scope:
@@ -28,20 +35,50 @@ class Scope:
         self.instr.read_termination = "\n"
         self.instr.write_termination = "\n"
         self.lock = threading.Lock()
-        # svuota eventuali risposte rimaste nel buffer (es. un CURVe? interrotto da un
-        # programma chiuso a meta' trasferimento: i byte binari finirebbero nella risposta a *IDN?)
+        try:
+            self._clear()
+            self.instr.timeout = timeout_ms
+            self.idn = self.instr.query("*IDN?").strip()
+            if not self.idn.startswith("TEKTRONIX"):
+                raise IOError(f"risposta inattesa a *IDN?: {self.idn[:60]!r}")
+            mode = self.instr.query("ACQuire:MODe?").strip().upper()
+            self.navg = int(self.instr.query("ACQuire:NUMAVg?")) if mode.startswith("AVE") else 1
+        except Exception:
+            self.instr.close()   # non lasciare link aperti a ogni tentativo di riconnessione
+            raise
+
+    def _clear(self):
+        """Riporta lo strumento in uno stato pulito (risposte pendenti, parser in attesa).
+        VXI-11: device clear. Socket: non esiste un clear, si svuota il buffer di lettura."""
+        if self.instr.resource_name.upper().endswith("::INSTR"):
+            self.instr.timeout = 5000
+            self.instr.clear()
+            # il TBS esegue il clear in modo asincrono: un comando inviato subito dopo
+            # viene perso e la query va in timeout (verificato)
+            time.sleep(0.5)
+            return
         self.instr.timeout = 300
         for _ in range(200):
             try:
                 self.instr.read_raw()
             except pyvisa.errors.VisaIOError:
                 break
-        self.instr.timeout = timeout_ms
-        self.idn = self.instr.query("*IDN?").strip()
-        if not self.idn.startswith("TEKTRONIX"):
-            raise IOError(f"risposta inattesa a *IDN?: {self.idn[:60]!r}")
-        mode = self.instr.query("ACQuire:MODe?").strip().upper()
-        self.navg = int(self.instr.query("ACQuire:NUMAVg?")) if mode.startswith("AVE") else 1
+
+    def recover(self, timeout_ms: int = 10000):
+        """Dopo un errore a meta' di una query: clear e verifica con *IDN?."""
+        with self.lock:
+            for attempt in range(2):
+                self._clear()
+                self.instr.timeout = 3000
+                try:
+                    idn = self.instr.query("*IDN?").strip()
+                    break
+                except pyvisa.errors.VisaIOError:
+                    if attempt:
+                        raise
+            self.instr.timeout = timeout_ms
+            if not idn.startswith("TEKTRONIX"):
+                raise IOError(f"risposta inattesa a *IDN?: {idn[:60]!r}")
 
     AVG_CHOICES = (1, 2, 4, 8, 16, 32, 64, 128)
 
@@ -54,6 +91,8 @@ class Scope:
         self.navg = n
 
     def close(self):
+        # il lock attende la fine dell'acquisizione in corso: non si chiude mai con una
+        # risposta pendente
         with self.lock:
             try:
                 self.instr.write("ACQuire:STOPAfter RUNSTop;:ACQuire:STATE RUN;:DATa:ENCdg ASCii")
@@ -186,7 +225,7 @@ class Scope:
                     t_prog = now
                 if now - t0 > timeout:
                     raise TimeoutError("acquisizione non completata (trigger?)")
-                time.sleep(0.01)
+                time.sleep(0.02)
             rec = int(float(ins.query("HORizontal:RECOrdlength?")))
             ins.write(f"DATa:ENCdg RIBinary;:DATa:WIDth 2;:DATa:STARt 1;:DATa:STOP {rec}")
             out = {"meta": {"forced": nforced > 0, "n_forced": nforced, "navg": navg,

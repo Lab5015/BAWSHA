@@ -13,7 +13,7 @@ ricavate da pochi punti, quindi approssimate.
 | Strumento | Collegamento | Note |
 |---|---|---|
 | Elettronica XXF-1 | USB, FTDI `0403:c7a1`, porta `/dev/magnicon` | regola udev in `setup/` |
-| TBS2104B | LAN, `TCPIP::100.100.100.3::4000::SOCKET` | ingresso 1 MΩ, sonde impostate a 1X |
+| TBS2104B | LAN, VXI-11 `TCPIP::100.100.100.3::INSTR` | ingresso 1 MΩ, sonde impostate a 1X |
 | CH1, CH2, CH3 | uscite SQUID 1, 2, 3 | |
 | CH4 | monitor del generatore (MON/BRC), comune ai 3 canali | 1 Vpp fisso, indipendente dall'ampiezza impostata |
 
@@ -64,8 +64,18 @@ with Scope() as s:
 
 ## Avvertenze
 
-- Un solo programma alla volta deve usare la porta seriale e il socket dell'oscilloscopio:
+- Un solo programma alla volta deve usare la porta seriale e l'oscilloscopio:
   con il server attivo non lanciare `scripts/acquireVphi.py`.
+- Oscilloscopio via VXI-11, non via socket (porta 4000). Sul socket, se un programma si chiude
+  con risposte non lette (interrotto a metà di una query o di un `CURVe?`), il TBS smette di
+  rispondere a tutti i comandi e si sblocca solo riavviandolo (riprodotto il 27/11/2026).
+  Su VXI-11 un device clear lo ripristina: il server lo fa a ogni connessione e dopo ogni
+  errore, poi riapre la connessione se non basta. Provato con 8 `kill -9` del server durante
+  l'acquisizione: nessun blocco. Errori e riconnessioni vanno in `data/scope.log`.
+  `scripts/acquireVphi.py` usa ancora il socket: non interromperlo durante l'acquisizione.
+- Registro Q del canale 2: cifra 1 = 4 (bit non decodificato, probabilmente "Phio to zero",
+  voce n/a su questo modello). È nell'immagine dei registri salvata nei `.stp` del canale 2
+  almeno dal 09/11/2026 e SQUIDViewer lo riscrive a ogni caricamento del setup.
 - Le scritture verso l'elettronica sono bloccate finché non si arma l'interfaccia
   ("scritture: OFF" → "ARMATE"). Ogni scrittura viene riletta dal dump `z8` e registrata
   in `data/actions.log`.

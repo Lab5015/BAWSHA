@@ -42,6 +42,12 @@ def log_action(msg):
         f.write(f"{datetime.now().isoformat(timespec='seconds')} {msg}\n")
 
 
+def log_scope(msg):
+    """Errori e riconnessioni dell'oscilloscopio (per capire quando e perche' si perde)."""
+    with open(DATA / "scope.log", "a") as f:
+        f.write(f"{datetime.now().isoformat(timespec='seconds')} {msg}\n")
+
+
 class App:
     def __init__(self, args):
         self.args = args
@@ -66,13 +72,39 @@ class App:
 
     # -------------------------------------------------------- connessioni
     def connect_scope(self):
+        old, self.scope = self.scope, None
+        if old:
+            try:
+                old.close()   # attende la fine dell'acquisizione in corso
+            except Exception:  # noqa: BLE001
+                pass
         try:
-            if self.scope:
-                self.scope.close()
             self.scope = Scope(self.args.scope)
+            if self.scope_err:
+                log_scope(f"riconnesso: {self.scope.idn}")
             self.scope_err = None
         except Exception as e:  # noqa: BLE001
+            if repr(e) != self.scope_err:
+                log_scope(f"connessione fallita: {e!r}")
             self.scope, self.scope_err = None, repr(e)
+
+    def scope_error(self, sc, e):
+        """Errore durante l'uso dello scope: device clear e, se non basta, nuova connessione.
+        Senza clear la risposta pendente sfaserebbe tutte le query successive."""
+        log_scope(f"errore: {e!r}")
+        try:
+            sc.recover()
+            log_scope("recuperato con device clear")
+        except Exception as e2:  # noqa: BLE001
+            log_scope(f"clear fallito ({e2!r}): nuova connessione")
+            if self.scope is sc:
+                self.connect_scope()
+                self.push(self.info())
+
+    def need_scope(self):
+        if self.scope is None:
+            raise IOError(f"oscilloscopio non connesso ({self.scope_err})")
+        return self.scope
 
     def connect_elec(self):
         try:
@@ -103,7 +135,8 @@ class App:
                 "scope_err": self.scope_err,
                 "elec": self.elec.port_name if self.elec else None, "elec_err": self.elec_err,
                 "ident": getattr(self, "ident", None) if self.elec else None,
-                "running": self.running, "armed": self.armed, "corr50": self.corr50}
+                "running": self.running, "armed": self.armed, "corr50": self.corr50,
+                "vphi_hw": self.vphi_hw}
 
     # ------------------------------------------------------------- thread
     def scope_thread(self):
@@ -113,11 +146,12 @@ class App:
                 t_retry = time.monotonic()   # riconnessione automatica ogni 5 s
                 self.connect_scope()
                 self.push(self.info())
-            if not (self.running and self.scope):
+            sc = self.scope
+            if not (self.running and sc):
                 time.sleep(0.2)
                 continue
             try:
-                r = self.scope.acquire(force_after=1.0, correction_50ohm=self.corr50)
+                r = sc.acquire(force_after=1.0, correction_50ohm=self.corr50)
                 self.last = r
                 n = len(r["t"])
                 step = max(1, int(np.ceil(n / MAX_PTS)))
@@ -135,6 +169,8 @@ class App:
                 self.push(msg)
             except Exception as e:  # noqa: BLE001
                 self.push({"type": "error", "src": "scope", "msg": repr(e)})
+                if self.scope is sc:
+                    self.scope_error(sc, e)
                 time.sleep(1.0)
 
     def analyze_vphi(self, r):
@@ -206,23 +242,28 @@ class App:
             else:
                 self.connect_elec()
             return self.info()
-        if cmd == "scope_settings":
-            return {"type": "scope_settings", **self.scope.settings()}
-        if cmd == "scope_set":
-            kind = m["kind"]
-            if kind == "channel":
-                self.scope.set_channel(int(m["ch"]), **m["values"])
-            elif kind == "horizontal":
-                self.scope.set_horizontal(**m["values"])
-            elif kind == "trigger":
-                self.scope.set_trigger(**m["values"])
-            elif kind == "average":
-                self.scope.set_averaging(int(m["n"]))
-            elif kind == "autoscale":
-                r = self.scope.acquire(force_after=1.0, correction_50ohm=False)
-                for c in m.get("chs", [1, 2, 3, 4]):
-                    self.scope.autoscale_channel(int(c), r[f"CH{c}"])
-            return {"type": "scope_settings", **self.scope.settings()}
+        if cmd in ("scope_settings", "scope_set"):
+            sc = self.need_scope()
+            try:
+                if cmd == "scope_set":
+                    kind = m["kind"]
+                    if kind == "channel":
+                        sc.set_channel(int(m["ch"]), **m["values"])
+                    elif kind == "horizontal":
+                        sc.set_horizontal(**m["values"])
+                    elif kind == "trigger":
+                        sc.set_trigger(**m["values"])
+                    elif kind == "average":
+                        sc.set_averaging(int(m["n"]))
+                    elif kind == "autoscale":
+                        r = sc.acquire(force_after=1.0, correction_50ohm=False)
+                        for c in m.get("chs", [1, 2, 3, 4]):
+                            sc.autoscale_channel(int(c), r[f"CH{c}"])
+                return {"type": "scope_settings", **sc.settings()}
+            except Exception as e:  # noqa: BLE001
+                if not isinstance(e, ValueError):
+                    self.scope_error(sc, e)
+                raise
         if cmd == "save":
             return self.save(m.get("name", ""), m.get("note", ""))
         if cmd == "status":
@@ -375,6 +416,8 @@ def main():
     try:
         app.loop.start()
     finally:
+        # niente nuove acquisizioni; close() attende quella in corso (nessuna risposta pendente)
+        app.running = False
         if app.scope:
             app.scope.close()
 

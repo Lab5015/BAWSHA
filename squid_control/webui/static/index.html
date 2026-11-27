@@ -21,6 +21,8 @@ button{cursor:pointer} button:hover{border-color:var(--accent)}
 button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 button.armed{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
 input[type=number]{width:78px} input.small{width:60px}
+header label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+input.hw{width:90px;font-variant-numeric:tabular-nums;font-size:13px}
 main{padding:10px 14px;display:grid;gap:12px}
 .plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:900px){.plots{grid-template-columns:1fr}}
@@ -64,7 +66,7 @@ table.sc td,table.sc th{padding:3px 6px;border-bottom:1px solid #23272e;text-ali
   <select id="sView"><option value="t">vista: tempo</option><option value="xy">vista: XY (vs CH4)</option></select>
   <label><input type="checkbox" id="cOverlay" checked> CH4 sovrapposto</label>
   <label title="In vista XY: retta di pendenza VΦ nel punto di lavoro (canale con il monitor acceso)"><input type="checkbox" id="cWP" checked> retta WP</label>
-  <label title="Semiampiezza della finestra del fit di VΦ attorno al punto di lavoro">fit ±<input type="number" id="iHW" value="0.035" step="0.005" min="0.005" max="0.25" class="small"> Φ0</label>
+  <label title="Semiampiezza della finestra del fit di VΦ attorno al punto di lavoro">fit ±<input type="number" id="iHW" value="0.035" step="0.005" min="0.005" max="0.25" class="hw">Φ0</label>
   <input id="iName" placeholder="file (snapshots)" style="width:120px">
   <input id="iNote" placeholder="nota" style="width:140px">
   <button id="bSave">salva</button>
@@ -139,6 +141,7 @@ function showInfo(m){
   if(!m.elec && m.elec_err) log("elettronica: "+m.elec_err,"err");
   $("bRun").textContent=m.running?"■ stop":"▶ run"; $("bRun").className=m.running?"on":"";
   $("cCorr").checked=m.corr50;
+  if(m.vphi_hw!==undefined && document.activeElement!==$("iHW")) $("iHW").value=m.vphi_hw;
   $("bArm").textContent="scritture: "+(m.armed?"ARMATE":"OFF"); $("bArm").className=m.armed?"armed":"";
   document.querySelectorAll(".needarm").forEach(e=>e.classList.toggle("disabled",!(m.armed&&m.elec)));
   if(m.ident) for(const c of [1,2,3]){ const id=m.ident[c]; if(id) $("id"+c).textContent=`case ${id.case} / board ${id.board} / fw ${id.fw}`; }
