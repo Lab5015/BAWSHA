@@ -59,7 +59,7 @@ corretta (manuale XXF-1 p. 24–35 e prove del 27/11/2026).
 |---|---|
 | scope / elettronica | stato delle connessioni (verde = connesso). Se l'USB si stacca: "riconnetti elettronica" |
 | ▶ run / ■ stop | avvia o ferma l'acquisizione. Con stop l'oscilloscopio torna in acquisizione continua e si può usare dal pannello frontale |
-| ÷2 (50 Ω) | attivo di default: tensioni riferite a un carico di 50 Ω (metà della tensione a vuoto letta a 1 MΩ), come in `acquireVphi.py` |
+| senza tee (÷2) | tutte le tensioni sono quelle sulla linea verso la RFSoC (carico 50 Ω). Il ÷2 è automatico e accanto se ne vede lo stato: in V-Φ è sempre acceso (a ~100 Hz la RFSoC non carica la linea e l'oscilloscopio legge la tensione a vuoto, il doppio); nel rumore è spento con il tee (ai MHz il tee legge già la linea) e acceso senza. Spunta la casella solo se l'oscilloscopio è da solo sull'uscita SQUID |
 | medie | media hardware dell'oscilloscopio (serve il monitor acceso: trigger su CH4) |
 | vista | tempo oppure XY (uscita in funzione del flusso) |
 | CH4 sovrapposto | rampa del generatore tratteggiata sui grafici nel tempo |
@@ -78,7 +78,7 @@ corretta (manuale XXF-1 p. 24–35 e prove del 27/11/2026).
   - i punti del fit sono in magenta;
   - la retta rossa ha la pendenza VΦ al WP.
 - **Riquadro della vista XY:**
-  - VΦ(WP) ± errore, su 50 Ω e a vuoto;
+  - VΦ(WP) ± errore, in tensione di linea (50 Ω);
   - V(WP);
   - pendenza massima |dV/dΦ| e sua distanza dal WP;
   - periodo Φ0 in µA di Phib.
@@ -99,7 +99,7 @@ Mostrano lo spettro di rumore in modo rumore (§6). Nell'intestazione:
 - il numero di record e di finestre;
 - "parziale", con il tempo stimato, finché non si raggiunge il numero di finestre richiesto.
 
-Il CSV contiene sempre sia S_V (V²/Hz a vuoto) sia √S_Φ (µΦ0/√Hz).
+Il CSV contiene sempre sia S_V (V²/Hz di linea) sia √S_Φ (µΦ0/√Hz).
 
 ### Schede SQUID 1–3
 
@@ -158,17 +158,17 @@ dove l'uscita vale zero.
 3. **Phib.** Nel riquadro, "max |dV/dΦ| a +x Φ0 dal WP" dice dove sta il punto più ripido.
    Per portarlo al WP aumenta Phib di x × periodo. Esempio: +0,08 Φ0 con periodo 45 µA vuol
    dire Phib + 3,6 µA. Ripeti finché |x| < 0,01 Φ0.
-4. **Vb.** Corregge il residuo di V(WP), fino a |V(WP)| < 10 mV a vuoto (5 mV con il ÷2). Più
+4. **Vb.** Corregge il residuo di V(WP), fino a |V(WP)| < 5 mV. Più
    Vb abbassa l'uscita. Evita variazioni grandi: per spostamenti grossi usa Ib.
 5. **Verifica.** VΦ al WP (riquadro, retta rossa) vicino alla pendenza massima e V(WP) ≈ 0.
 
-Valori raggiunti il 27/11/2026 (VΦ a vuoto; su 50 Ω è la metà):
+Valori raggiunti il 27/11/2026 (VΦ di linea, carico 50 Ω):
 
 | | I [µA] | Ib [µA] | Phib [µA] | Vb [µV] | VΦ [V/Φ0] |
 |---|---|---|---|---|---|
-| ch1 | 40,86 | 9,55 | 0,79 | 105,07 | 2,7 |
-| ch2 | 13,50 | 8,30 | −2,31 | 135,8 | 2,6 |
-| ch3 | 17,49 | 11,30 | −45,26 | 163,62 | 2,4 |
+| ch1 | 40,86 | 9,55 | 0,79 | 105,07 | 1,4 |
+| ch2 | 13,50 | 8,30 | −2,31 | 135,8 | 1,3 |
+| ch3 | 17,49 | 11,30 | −45,26 | 163,62 | 1,2 |
 
 ### Con gli script (stessa procedura, automatica)
 

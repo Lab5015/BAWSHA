@@ -65,7 +65,7 @@ table.sc td,table.sc th{padding:3px 6px;border-bottom:1px solid #23272e;text-ali
   <button id="bRecElec" title="Riprova la connessione all'elettronica">riconnetti elettronica</button>
   <span style="flex:1"></span>
   <button id="bRun">▶ run</button>
-  <label title="Divide per 2 le tensioni lette dall'oscilloscopio, come acquireVphi.py"><input type="checkbox" id="cCorr"> ÷2 (50 Ω)</label>
+  <label title="Tutte le tensioni sono quelle sulla linea verso la RFSoC (carico 50 Ω). Il ÷2 sulla lettura a 1 MΩ è automatico: sempre acceso in modo V-Φ (a ~100 Hz la RFSoC non carica la linea); in modo rumore spento con il tee (ai MHz la RFSoC è ~50 Ω e il tee legge già la linea), acceso senza tee. Spunta se l'oscilloscopio è da solo sull'uscita SQUID."><input type="checkbox" id="cCorr"> senza tee <span id="sDiv2"></span></label>
   <label title="Media hardware dell'oscilloscopio: serve un trigger stabile (CH4, monitor acceso)">medie <select id="sAvg"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></label>
   <select id="sView"><option value="t">vista: tempo</option><option value="xy">vista: XY (vs CH4)</option></select>
   <label><input type="checkbox" id="cOverlay" checked> CH4 sovrapposto</label>
@@ -149,7 +149,7 @@ function showInfo(m){
   const pe=$("pElec"); pe.textContent="elettronica: "+(m.elec?m.elec:"NON connessa"); pe.className="pill "+(m.elec?"ok":"bad"); pe.title=m.elec_err||"";
   if(!m.elec && m.elec_err) log("elettronica: "+m.elec_err,"err");
   $("bRun").textContent=m.running?"■ stop":"▶ run"; $("bRun").className=m.running?"on":"";
-  $("cCorr").checked=m.corr50;
+  $("cCorr").checked=!m.tee; $("sDiv2").textContent="(÷2 "+(m.corr50?"acceso":"spento")+")";
   if(m.vphi_hw!==undefined && document.activeElement!==$("iHW")) $("iHW").value=m.vphi_hw;
   $("bArm").textContent="scritture: "+(m.armed?"ARMATE":"OFF"); $("bArm").className=m.armed?"armed":"";
   const nz=m.mode==="noise";
@@ -307,13 +307,12 @@ function setupZoom(c){
   },{passive:false});
 }
 const f3=(v,d=3)=>v==null?"–":v.toFixed(d);
-// VPhi in evidenza nella stessa convenzione delle tracce: su 50 ohm se il ÷2 e' attivo, altrimenti a vuoto
-function vpMain(v){ const h=v.disp_factor<1; return {val:h?v.VPhi_50ohm:v.VPhi_V_per_Phi0, err:h?v.VPhi_50ohm_err:v.VPhi_err,
-  lab:h?"su 50 Ω":"a vuoto", alt:h?`${f3(v.VPhi_V_per_Phi0,2)} a vuoto`:`${f3(v.VPhi_50ohm,2)} su 50 Ω`}; }
-function vpHTML(c){ const v=lastVphi[c]; if(!v) return "–"; const q=vpMain(v); return `<b>${f3(q.val,2)}±${f3(q.err,2)} V/Φ0</b> ${q.lab} · ${q.alt} <span style="color:var(--muted)">(${v.when}, ±${v.halfwidth} Φ0)</span>`; }
+// VPhi di linea (carico 50 ohm), come le tracce
+function vpMain(v){ return {val:v.VPhi_V_per_Phi0, err:v.VPhi_err, lab:"di linea (50 Ω)"}; }
+function vpHTML(c){ const v=lastVphi[c]; if(!v) return "–"; const q=vpMain(v); return `<b>${f3(q.val,2)}±${f3(q.err,2)} V/Φ0</b> ${q.lab} <span style="color:var(--muted)">(${v.when}, ±${v.halfwidth} Φ0)</span>`; }
 function vphiLines(v){
   const q=vpMain(v);
-  return [`VΦ(WP) = ${f3(q.val,2)} ± ${f3(q.err,2)} V/Φ0 ${q.lab} · ${q.alt}`,
+  return [`VΦ(WP) = ${f3(q.val,2)} ± ${f3(q.err,2)} V/Φ0 ${q.lab}`,
           `V(WP) = ${f3(v.V_wp*v.disp_factor*1e3,1)} mV · fit ±${v.halfwidth} Φ0 (${v.fit_npt} punti, rms ${f3(v.fit_rms_V*1e3,1)} mV)`,
           `max |dV/dΦ| = ${f3(Math.abs(v.max_slope_V_per_Phi0*v.disp_factor),2)} V/Φ0 a ${v.max_slope_at_Phi0>=0?"+":""}${f3(v.max_slope_at_Phi0,3)} Φ0 dal WP`,
           `Φ0 = ${f3(v.period_uA,1)} µA di Phib · Ib ${f3(v.Ib_uA,2)} µA · Vb ${f3(v.Vb_uV,1)} µV · Phib ${f3(v.Phib_uA,2)} µA`+(v.navg>1?` · ${v.navg} medie`:"")];
@@ -368,7 +367,7 @@ function draw(){
       plot(cv,ser,{key:"t",xlabel:`t [${xu}]`,ylabel:`CH${c} [V]`,xk});
       plotData[c]={kind:"time",cols:c<4?["t_s",`CH${c}_V`,"CH4_V"]:["t_s","CH4_V"],rows:t.map((tt,i)=>c<4?[tt,V[i],wave.CH4[i]]:[tt,V[i]])};
     }
-    if(plotData[c]) plotData[c].meta={time:new Date().toISOString(),view,navg:na,step,corr50:!!info.corr50,elec:elStatus[c<4?c:0]};
+    if(plotData[c]) plotData[c].meta={time:new Date().toISOString(),view,navg:na,step,corr50:!!info.corr50,tee:!!info.tee,elec:elStatus[c<4?c:0]};
   }
   for(const c of [1,2,3]){ const e=$("vp"+c); if(e) e.innerHTML=vpHTML(c); }
 }
@@ -380,34 +379,34 @@ function buildPsd(){
   for(const c of [1,2,3]){
     const k="p"+c;
     P.insertAdjacentHTML("beforeend",`<div class="plotbox"><div class="hd"><span><span class="dot" style="background:${COL[c]}"></span><b>PSD CH${c}</b> SQUID ${c}
-      <button class="mini" onclick="savePNG('${k}')" title="Salva l'immagine del grafico">PNG</button><button class="mini" onclick="saveCSV('${k}')" title="Salva lo spettro (V²/Hz a vuoto e µΦ0/√Hz)">CSV</button><button class="mini" id="zh${k}" onclick="zoomHome('${k}')" title="${ZOOM_HELP}">⌂ home</button></span><span id="st${k}">modo rumore spento: premi "rumore"</span></div><div class="cvwrap"><canvas id="cv${k}" title="${ZOOM_HELP}"></canvas><div class="zbox" id="zb${k}" hidden></div></div></div>`);
+      <button class="mini" onclick="savePNG('${k}')" title="Salva l'immagine del grafico">PNG</button><button class="mini" onclick="saveCSV('${k}')" title="Salva lo spettro (V²/Hz di linea e µΦ0/√Hz)">CSV</button><button class="mini" id="zh${k}" onclick="zoomHome('${k}')" title="${ZOOM_HELP}">⌂ home</button></span><span id="st${k}">modo rumore spento: premi "rumore"</span></div><div class="cvwrap"><canvas id="cv${k}" title="${ZOOM_HELP}"></canvas><div class="zbox" id="zb${k}" hidden></div></div></div>`);
     setupZoom(k);
   }
 }
 const fHz=x=>siFmt(x,"Hz")+"Hz";
 function drawPsd(){
   const m=noiseMsg; if(!m) return;
-  const phi=$("cPhi").checked, corr=!!info.corr50, lf=m.f.map(Math.log10), live=info.mode==="noise";
+  const phi=$("cPhi").checked, lf=m.f.map(Math.log10), live=info.mode==="noise";
   const [nlf,nhf]=m.nperseg, [wlf,whf]=m.win_per_rec;
   const band=(P,a,b)=>{ let s=0,n=0; m.f.forEach((f,i)=>{ if(f>=a&&f<b){ s+=P[i]; n++; } }); return n?s/n:null; };
   for(const c of [1,2,3]){
     const d=m.ch[c], k="p"+c, cv=$("cv"+k); if(!d) continue;
-    let h=`${d.n_rec}/${m.n_rec_target} record · ${d.n_rec*wlf} finestre da ${(nlf/m.fs*1e3).toFixed(2)} ms (Δf ${fHz(m.fs/nlf)}) sotto ${fHz(m.f_split)}, ${d.n_rec*whf} da ${(nhf/m.fs*1e6).toFixed(1)} µs (Δf ${fHz(m.fs/nhf)}) sopra · σ ${(d.std*1e3).toFixed(2)} mV a vuoto · ${(d.scale*1e3).toFixed(0)} mV/div`;
+    let h=`${d.n_rec}/${m.n_rec_target} record · ${d.n_rec*wlf} finestre da ${(nlf/m.fs*1e3).toFixed(2)} ms (Δf ${fHz(m.fs/nlf)}) sotto ${fHz(m.f_split)}, ${d.n_rec*whf} da ${(nhf/m.fs*1e6).toFixed(1)} µs (Δf ${fHz(m.fs/nhf)}) sopra · σ ${(d.std*1e3).toFixed(2)} mV · ${(d.scale*1e3).toFixed(0)} mV/div`;
     if(d.n_rec<m.n_rec_target && live) h=`<span class="warnbox">parziale: completa fra ~${Math.ceil((m.n_rec_target-d.n_rec)*m.t_rec)} s</span> · `+h;
     if(d.clip) h+=' · <span class="err">CLIP: record scartato</span>';
     if(d.rescaled) h+=` · scala → ${(d.rescaled*1e3).toFixed(0)} mV/div`;
     if(d.gen_on) h=`<span class="err">generatore acceso su ch${c}</span> · `+h;
     if(!live) h=`<span class="warnbox">ultimo spettro (modo rumore spento)</span> · `+h;
     if(!d.psd){ $("st"+k).innerHTML=h; const g=cv.getContext("2d"); g.clearRect(0,0,cv.width,cv.height); plotData[k]=null; continue; }
-    const vp=d.vphi, kphi=vp?1e6/Math.abs(vp.VPhi_open):null;
+    const vp=d.vphi, kphi=vp?1e6/Math.abs(vp.VPhi):null;
     const notes=[];
     let y, ylab, unit;
     const lv=(a,b)=>{ const P=band(d.psd,a,b); if(P==null) return "–";
-      return unit==="phi"?`${(Math.sqrt(P)*kphi).toFixed(2)} µΦ0/√Hz`:`${(P*(corr?.25:1)).toExponential(2)} V²/Hz (${(Math.sqrt(P*(corr?.25:1))*1e9).toFixed(0)} nV/√Hz)`; };
+      return unit==="phi"?`${(Math.sqrt(P)*kphi).toFixed(2)} µΦ0/√Hz`:`${P.toExponential(2)} V²/Hz (${(Math.sqrt(P)*1e9).toFixed(0)} nV/√Hz)`; };
     if(phi && vp){ y=d.psd.map(p=>Math.sqrt(p)*kphi); ylab="√S_Φ [µΦ0/√Hz]"; unit="phi"; }
-    else { y=d.psd.map(p=>p*(corr?.25:1)); ylab=`S_V [V²/Hz] ${corr?"su 50 Ω":"a vuoto"}`; unit="V2"; }
+    else { y=d.psd; ylab="S_V [V²/Hz] di linea (50 Ω)"; unit="V2"; }
     notes.push(`10–100 kHz: ${lv(1e4,1e5)}`, `1–10 MHz: ${lv(1e6,1e7)}`);
-    if(vp) notes.push(`VΦ ${Math.abs(vp.VPhi_open).toFixed(2)}±${vp.err.toFixed(2)} V/Φ0 a vuoto (${vp.source}, ${new Date(vp.t*1000).toLocaleTimeString()})`+(vp.wp_match?"":" · ATTENZIONE: punto di lavoro cambiato dopo il fit"));
+    if(vp) notes.push(`VΦ ${Math.abs(vp.VPhi).toFixed(2)}±${vp.err.toFixed(2)} V/Φ0 di linea (${vp.source}, ${new Date(vp.t*1000).toLocaleTimeString()})`+(vp.wp_match?"":" · ATTENZIONE: punto di lavoro cambiato dopo il fit"));
     else notes.push(phi?"VΦ non disponibile: spettro in V²/Hz (serve un fit V-Φ del canale)":"VΦ non disponibile");
     // valori nell'intestazione (sul grafico coprirebbero lo spettro)
     $("st"+k).innerHTML=`<span style="color:var(--text)">${notes.join(" · ")}</span><br>`+h;
@@ -417,13 +416,13 @@ function drawPsd(){
     const p=elStatus[c];
     plotData[k]={kind:"psd",fname:`CH${c}_psd`,title:`PSD CH${c} SQUID ${c}`,ch:c,
       lines:[...notes, `${d.n_rec} record · ${d.n_rec*wlf} finestre da ${(nlf/m.fs*1e3).toFixed(2)} ms sotto ${fHz(m.f_split)}, ${d.n_rec*whf} da ${(nhf/m.fs*1e6).toFixed(1)} µs sopra · fs ${fHz(m.fs).replace("Hz","S/s")}`],
-      cols:["f_Hz","S_V_open_V2_per_Hz",...(vp?["sqrtS_Phi_uPhi0_per_sqrtHz"]:[])],
+      cols:["f_Hz","S_V_V2_per_Hz",...(vp?["sqrtS_Phi_uPhi0_per_sqrtHz"]:[])],
       rows:m.f.map((f,i)=>vp?[f,d.psd[i],Math.sqrt(d.psd[i])*kphi]:[f,d.psd[i]]),
       head:[`# PSD CH${c} SQUID ${c}, ${new Date(m.t*1000).toISOString()}`,
             `# Welch, finestra di Hann, sovrapposizione 50 %, unilatera; fs ${m.fs} S/s, record ${(2e5/m.fs*1e3).toFixed(2)} ms, CH${c} in AC a ${d.scale} V/div`,
             `# f < ${m.f_split} Hz: nperseg ${nlf} (${d.n_rec*wlf} finestre); f >= ${m.f_split} Hz: nperseg ${nhf} (${d.n_rec*whf} finestre); ${d.n_rec}/${m.n_rec_target} record`,
-            `# S_V a vuoto (1 MOhm); su 50 Ohm: S_V/4. sigma record ${d.std} V`+(d.gen_on?" · GENERATORE ACCESO":""),
-            ...(vp?[`# sqrtS_Phi = sqrt(S_V)/|VPhi|, VPhi_open = ${vp.VPhi_open} +- ${vp.err} V/Phi0 (${vp.source}, ${new Date(vp.t*1000).toISOString()})${vp.wp_match?"":", punto di lavoro cambiato dopo il fit"}`]:[]),
+            `# S_V e sigma: tensione di linea (carico 50 Ohm)${m.corr50?", lettura a 1 MOhm divisa per 2 (senza tee)":", letta sul tee"}. sigma record ${d.std} V`+(d.gen_on?" · GENERATORE ACCESO":""),
+            ...(vp?[`# sqrtS_Phi = sqrt(S_V)/|VPhi|, VPhi = ${vp.VPhi} +- ${vp.err} V/Phi0 (${vp.source}, ${new Date(vp.t*1000).toISOString()})${vp.wp_match?"":", punto di lavoro cambiato dopo il fit"}`]:[]),
             ...(p?[`# ${p.mode} Ib_uA=${p.Ib_uA} Vb_uV=${p.Vb_uV} Phib_uA=${p.Phib_uA} I_uA=${p.I_uA} PhiX_uA=${p.PhiX_uA} PhiX_disconnected=${p.PhiX_disconnected} amp_bw=${p.amp_bw}`]:[])]};
   }
 }
@@ -453,10 +452,10 @@ function csvText(c){
   const pd=plotData[c];
   if(pd.head) return [...pd.head, pd.cols.join(","), ...pd.rows.map(r=>r.map(x=>typeof x==="number"?+x.toPrecision(6):x).join(","))].join("\n")+"\n";
   const head=[`# CH${c} ${c<4?"SQUID "+c:"generatore"}, ${pd.meta.time}, vista ${pd.meta.view}, medie ${pd.meta.navg}, decimazione ${pd.meta.step}`,
-              pd.meta.corr50?`# tensioni riferite a 50 Ohm: misura a 1 MOhm (tensione a vuoto) divisa per 2`:`# tensioni come misurate dall'oscilloscopio a 1 MOhm (tensione a vuoto)`];
+              pd.meta.corr50?`# tensioni di linea (carico 50 Ohm): lettura a 1 MOhm divisa per 2 (${pd.meta.tee?"sul tee, a bassa frequenza la RFSoC non carica la linea":"oscilloscopio senza tee"})`:`# tensioni di linea (carico 50 Ohm), lette sul tee verso la RFSoC`];
   const p=pd.meta.elec; if(p) head.push(`# ${p.mode} Ib_uA=${p.Ib_uA} Vb_uV=${p.Vb_uV} Phib_uA=${p.Phib_uA} PhiX_uA=${p.PhiX_uA} I_uA=${p.I_uA}`);
   if(pd.vp){ const v=pd.vp;
-    head.push(`# VPhi_open_V_per_Phi0=${v.VPhi_V_per_Phi0} VPhi_open_err=${v.VPhi_err} VPhi_50ohm_V_per_Phi0=${v.VPhi_50ohm} VPhi_50ohm_err=${v.VPhi_50ohm_err} V_wp_open_V=${v.V_wp} halfwidth_Phi0=${v.halfwidth} fit_npt=${v.fit_npt}`);
+    head.push(`# VPhi_V_per_Phi0=${v.VPhi_V_per_Phi0} VPhi_err=${v.VPhi_err} V_wp_V=${v.V_wp} halfwidth_Phi0=${v.halfwidth} fit_npt=${v.fit_npt}`);
     head.push(`# period_uA=${v.period_uA} max_slope_V_per_Phi0=${v.max_slope_V_per_Phi0} max_slope_at_Phi0=${v.max_slope_at_Phi0} pp_uA=${v.pp_uA}`);
     head.push(`# phi_Phi0: sul fronte (on_edge=1) dal tempo, altrove dal monitor CH4`); }
   const body=pd.rows.map(r=>r.map(x=>typeof x==="number"?+x.toPrecision(8):x).join(","));
@@ -631,7 +630,7 @@ buildPlots(); buildPsd(); buildSquids();
 for(const c of [1,2,3]) for(const id of ["Ion","PXon","PXdis","Ir","ge","gm"]) $(id+c).addEventListener("change",()=>{dirty[c]=true;});
 for(const c of [1,2,3]) for(const [id] of MODE_MAP) $(id+c).addEventListener("change",()=>{dirtyMode[c]=true;});
 $("bRun").onclick=()=>cmd({cmd:"run",on:!info.running});
-$("cCorr").onchange=e=>cmd({cmd:"corr50",on:e.target.checked});
+$("cCorr").onchange=e=>cmd({cmd:"tee",on:!e.target.checked});
 $("bArm").onclick=()=>cmd({cmd:"arm",on:!info.armed});
 $("bRecElec").onclick=()=>{log("riconnessione elettronica…"); cmd({cmd:"reconnect",what:"elec"});};
 $("bSave").onclick=async()=>{ const r=await cmd({cmd:"save",name:$("iName").value,note:$("iNote").value}); if(r.ok) log(r.msg,"okm"); };

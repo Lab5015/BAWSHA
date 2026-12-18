@@ -34,12 +34,12 @@ def main():
            "description": "Configurazione XXF-1 (3 canali) e sensibilita' V-Phi nel punto di lavoro attuale",
            "notes": ["V-Phi: generatore 1 triangolare su Phib, monitor su CH4, analisi squidctl.vphi del server "
                      f"(media e deviazione standard su {a.nfr} record).",
-                     "VPhi_open_V_per_Phi0: uscita a vuoto (1 MOhm); VPhi_50ohm_V_per_Phi0: su 50 Ohm (= a vuoto / 2).",
+                     "Tensioni di linea (carico 50 Ohm verso la RFSoC), come le mostra il server.",
                      "WP = centro della rampa = Phib in continua; max_slope = pendenza massima entro +-0.5 Phi0 dal WP.",
                      "sensitivity = null: generatore 1 spento o non su Phib, VPhi non misurato."],
            "electronics_port": info.get("elec"),
            "scope": {k: v for k, v in scope.items() if k not in ("type", "id", "ok")},
-           "scope_corr50": info.get("corr50"), "vphi_fit_halfwidth_Phi0": info.get("vphi_hw"), "channels": {}}
+           "scope_corr50": info.get("corr50"), "scope_tee": info.get("tee"), "vphi_fit_halfwidth_Phi0": info.get("vphi_hw"), "channels": {}}
     todo = [c for c in (1, 2, 3) if not a.no_vphi and st0[c]["params"]["gen1_on"]
             and st0[c]["params"]["gen1"]["source"] == "Phib" and st0[c]["params"]["gen1"]["wave"] == "triangle"]
     sens = {}
@@ -65,15 +65,14 @@ def main():
                         x = np.array([v[k] for v in vs])
                         return [float(x.mean()), float(x.std(ddof=1)) if len(x) > 1 else 0.0]
                     sens[c] = {"n_frames": len(vs), "gen1_pp_uA": vs[0]["pp_uA"],
-                               "VPhi_open_V_per_Phi0": ms("VPhi_V_per_Phi0"), "VPhi_50ohm_V_per_Phi0": ms("VPhi_50ohm"),
-                               "VPhi_open_V_per_uA": ms("VPhi_V_per_uA"), "period_uA_per_Phi0": ms("period_uA"),
-                               "V_wp_open_V": ms("V_wp"), "max_slope_open_V_per_Phi0": ms("max_slope_V_per_Phi0"),
-                               "max_slope_at_Phi0": ms("max_slope_at_Phi0"), "fit_rms_open_V": ms("fit_rms_V"),
+                               "VPhi_V_per_Phi0": ms("VPhi_V_per_Phi0"), "VPhi_V_per_uA": ms("VPhi_V_per_uA"), "period_uA_per_Phi0": ms("period_uA"),
+                               "V_wp_V": ms("V_wp"), "max_slope_V_per_Phi0": ms("max_slope_V_per_Phi0"),
+                               "max_slope_at_Phi0": ms("max_slope_at_Phi0"), "fit_rms_V": ms("fit_rms_V"),
                                "format": "[media, deviazione standard]"}
                     s = sens[c]
-                    print(f"ch{c}: VPhi {s['VPhi_open_V_per_Phi0'][0]:.2f}+-{s['VPhi_open_V_per_Phi0'][1]:.2f} V/Phi0 a vuoto"
-                          f" ({s['VPhi_50ohm_V_per_Phi0'][0]:.2f} su 50 Ohm), periodo {s['period_uA_per_Phi0'][0]:.2f} uA,"
-                          f" V(WP) {s['V_wp_open_V'][0]*1e3:+.0f} mV", flush=True)
+                    print(f"ch{c}: VPhi {s['VPhi_V_per_Phi0'][0]:.2f}+-{s['VPhi_V_per_Phi0'][1]:.2f} V/Phi0 di linea,"
+                          f" periodo {s['period_uA_per_Phi0'][0]:.2f} uA,"
+                          f" V(WP) {s['V_wp_V'][0]*1e3:+.0f} mV", flush=True)
             finally:
                 # generatori e monitor esattamente come all'inizio, su tutti i canali
                 for c in (1, 2, 3):

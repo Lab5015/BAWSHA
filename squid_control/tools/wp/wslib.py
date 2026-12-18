@@ -109,7 +109,7 @@ class Session:
 
 
 def local_slopes(t, v, ramp, pp_uA, hw=0.035):
-    """V a vuoto [V]. Pendenza massima in salita e in discesa entro +-0.5 Phi0 dal WP (fit
+    """Tensioni di linea [V] come le mostra il server. Pendenza massima in salita e in discesa entro +-0.5 Phi0 dal WP (fit
     lineare su +-hw Phi0 attorno a ogni punto), con posizione [Phi0] e V nel punto;
     VPhi e V al WP; periodo in uA di Phib; picco-picco della curva."""
     a = vphi.analyze(t, v, ramp, pp_uA=pp_uA, halfwidth=hw)
@@ -133,13 +133,12 @@ def local_slopes(t, v, ramp, pp_uA, hw=0.035):
 
 
 def measure(cl, ch, pp_uA, n=None):
-    """Media di local_slopes su n record (default: variabile NFR o 3). Tensioni a vuoto:
-    il server invia le tracce divise per 2 (÷2 attivo), qui si rimoltiplica."""
+    """Media di local_slopes su n record (default: variabile NFR o 3). Tensioni di linea
+    (carico 50 ohm), come le invia il server."""
     n = n or int(os.environ.get("NFR", 3))
-    k = 2.0 if cl.info()["corr50"] else 1.0
     rs = []
     for m in cl.frames(n):
-        t, v, r = np.array(m["t"]), np.array(m[f"CH{ch}"]) * k, np.array(m["CH4"]) * k
+        t, v, r = np.array(m["t"]), np.array(m[f"CH{ch}"]), np.array(m["CH4"])
         try:
             rs.append(local_slopes(t, v, r, pp_uA))
         except ValueError:

@@ -4,7 +4,7 @@ Imposta un punto di lavoro sul canale e lo rifinisce (generatore 1 su Phib, moni
 1. scrive I e Ib (e Vb, se dato);
 2. sposta Phib finche' la pendenza massima in salita cade al WP (centro della rampa):
    dPhib = posizione della pendenza massima [Phi0] x periodo [uA/Phi0];
-3. corregge Vb finche' V(WP) ~ 0 (|V| < 10 mV a vuoto): Vb ha poco effetto (~0.75 mV/uV a vuoto)
+3. corregge Vb finche' V(WP) ~ 0 (|V| < 5 mV di linea): Vb ha poco effetto (~0.37 mV/uV di linea)
    e, cambiato di molto, abbassa la pendenza. Meglio portare V vicino a 0 con Ib (~75 mV/uA,
    pendenza quasi costante sul plateau) e lasciare a Vb solo il residuo.
 
@@ -30,7 +30,7 @@ def main():
     ap.add_argument("Ib", type=float, help="Ib (bias dell'array) [uA]")
     ap.add_argument("--vb", type=float, default=None, help="Vb iniziale [uV] (default: quello attuale)")
     ap.add_argument("--tol-phi", type=float, default=0.01, help="tolleranza sulla posizione [Phi0]")
-    ap.add_argument("--tol-v", type=float, default=0.010, help="tolleranza su V(WP) [V a vuoto]")
+    ap.add_argument("--tol-v", type=float, default=0.005, help="tolleranza su V(WP) [V di linea, carico 50 ohm]")
     a = ap.parse_args()
     cl = Client()
     st = cl.status(a.ch)

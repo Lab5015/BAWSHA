@@ -106,9 +106,20 @@ with Scope() as s:
   segnala "media non sincronizzata".
 - Durante l'acquisizione il TBS è in sequenza singola e riporta il trigger in NORMAL; torna AUTO
   alla chiusura del server o con stop.
-- "÷2 (50 Ω)": attivo di default. A 1 MΩ l'oscilloscopio misura la tensione a vuoto; l'uscita
-  Magnicon ha 50 Ω in serie e il segnale HF viene letto su 50 Ω, dove arriva metà tensione.
-  Con il ÷2 tracce e file sono riferiti al carico da 50 Ω, come in `acquireVphi.py`.
+- Convenzione: tutte le tensioni (tracce, VΦ, rumore, file salvati) sono quelle sulla linea verso
+  la RFSoC, cioè sul carico da 50 Ω. VΦ è quindi il trasferimento flusso → tensione che vede la
+  RFSoC.
+  - L'uscita Magnicon ha 50 Ω in serie: su un carico da 50 Ω la linea ha metà della tensione a
+    vuoto che l'oscilloscopio legge a 1 MΩ. Il ÷2 è automatico, il server lo decide dal modo
+    (regola del 10/12/2026):
+    - **modo V-Φ: ÷2 sempre acceso.** La rampa è a ~100 Hz, dove la RFSoC (accoppiata in AC) non
+      carica la linea neanche con il tee: l'oscilloscopio legge la tensione a vuoto, come prima del
+      tee;
+    - **modo rumore: ÷2 spento con il tee** (dal 4/12/2026): ai MHz la RFSoC è circa un 50 Ω in
+      parallelo e il tee legge già la tensione di linea. **Acceso senza tee.**
+  - La presenza del tee è l'unica cosa da indicare: casella "senza tee" nella pagina, oppure server
+    avviato con `--senza-tee`, se l'oscilloscopio è da solo sull'uscita SQUID. `tools/misura.py`
+    la imposta da sé (`--senza-tee`) e controlla il ÷2 prima di ogni misura.
 - Dati a 2 byte: il TBS dichiara `BYT_Or MSB` ma invia prima il byte meno significativo
   (verificato).
 
@@ -138,8 +149,7 @@ PNG e CSV di ogni grafico salvano immagine e dati. L'analisi viene salvata anche
 - Punto di lavoro: centro della rampa sul fronte di salita, cioè il Phib in continua.
 - Flusso dal tempo (fit lineare della rampa), Φ0 dal periodo della curva (autocorrelazione
   non distorta); VΦ da un fit lineare entro ±0,035 Φ0 (regolabile, "fit ±").
-- VΦ è riportato a vuoto e su 50 Ω (= a vuoto / 2, uscita Magnicon con 50 Ω in serie). Il valore
-  in evidenza segue il ÷2, attivo di default.
+- VΦ è riportato in tensione di linea (carico 50 Ω), come le tracce.
 - Confronto con `find_vphi` di `scripts/acquireVphi.py` sui file della Run10 da 2000 punti:
   accordo entro ~5% sui punti di lavoro buoni. Su record lunghi (20000 punti) la finestra di
   ±15 punti di `find_vphi` è troppo stretta (sotto il passo dell'ADC); qui la finestra è in Φ0.
@@ -178,5 +188,5 @@ V-Φ dell'oscilloscopio vengono ripristinate.
   l'ultimo `data/squid_state_*.json`. Se il punto di lavoro è cambiato dopo il fit, il pannello lo segnala.
 - Test con soluzione nota: `python tests/test_noise.py` (rumore bianco 2σ²/fs, potenza di una
   riga sinusoidale, buffer circolare).
-- Riga a 49,45 MHz (~4 mV rms a vuoto su ch2) presente anche a 1 GS/s: è nel segnale, non è un
+- Riga a 49,45 MHz (~2 mV rms di linea su ch2) presente anche a 1 GS/s: è nel segnale, non è un
   artefatto del campionamento.

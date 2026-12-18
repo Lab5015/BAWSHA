@@ -36,7 +36,7 @@ def main():
             m = measure(cl, a.ch, pp)
             print(f"iniziale I {p0['I_uA']} Ib {p0['Ib_uA']}: salita {m['up']:.2f} discesa {m['dn']:.2f} V/Phi0", flush=True)
             res.append({"I": p0["I_uA"], "Ib": p0["Ib_uA"], **m})
-            print("pendenza massima in salita [V/Phi0 a vuoto]; colonne Ib =", IBS, flush=True)
+            print("pendenza massima in salita [V/Phi0 di linea]; colonne Ib =", IBS, flush=True)
             for I in IS:
                 cl.set(a.ch, "I", I)
                 line = f"I {I:5.1f} |"

@@ -83,8 +83,8 @@ class NoiseBuffer:
     """Buffer circolare su disco di record a 8 bit per CH1-3, con la PSD di ogni record in memoria.
 
     File: DIR/noise_buffer.npy (int8, n_rec x 3 x REC) e DIR/noise_buffer.json (scale, chiavi,
-    tempi di ogni record). Per ricostruire le tensioni: (codice - yoff) * ymult + yzero, in volt
-    a vuoto (1 MOhm, senza la correzione 50 ohm)."""
+    tempi di ogni record). Per ricostruire le tensioni: (codice - yoff) * ymult + yzero, in volt:
+    letture grezze dell'oscilloscopio a 1 MOhm (senza ÷2); il server le riporta alla tensione di linea."""
 
     def __init__(self, path: Path, n_rec: int):
         self.path = Path(path)

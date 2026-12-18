@@ -76,7 +76,9 @@ def load_vphi_cal():
         for c, ch in d["channels"].items():
             s = ch.get("sensitivity")
             if s:
-                cal[int(c)] = {"VPhi_open": s["VPhi_open_V_per_Phi0"][0], "err": s["VPhi_open_V_per_Phi0"][1],
+                # VPhi di linea (carico 50 ohm); i file fino al 2026-12-04 lo chiamano VPhi_50ohm
+                v = s.get("VPhi_V_per_Phi0") or s["VPhi_50ohm_V_per_Phi0"]
+                cal[int(c)] = {"VPhi": v[0], "err": v[1],
                                "t": datetime.fromisoformat(d["created"]).timestamp(),
                                "source": files[-1].name, "wp": wp_key(ch["dump"])}
     except Exception as e:  # noqa: BLE001
@@ -95,9 +97,9 @@ class App:
         self.elec_err = None
         self.running = True
         self.armed = False
-        # ÷2 attivo: uscita Magnicon con 50 ohm in serie, segnale HF letto su 50 ohm -> le tracce
-        # sono riferite al carico adattato (meta' della tensione a vuoto misurata a 1 Mohm)
-        self.corr50 = True
+        # Tutte le tensioni (tracce, VPhi, rumore) sono quelle sul carico da 50 ohm della linea verso la
+        # RFSoC. Il ÷2 non si imposta a mano: lo decide corr50 dal modo e dalla presenza del tee.
+        self.tee = not getattr(args, "senza_tee", False)
         self.last = None          # ultimo record completo (per il salvataggio)
         self.status = {}          # ultimo stato elettronica per canale
         self.status_period = 2.0
@@ -174,12 +176,22 @@ class App:
         if self.loop:
             self.loop.add_callback(self.send, msg)
 
+    @property
+    def corr50(self):
+        """÷2 sulla lettura dell'oscilloscopio (1 Mohm) per avere la tensione di linea (carico 50 ohm).
+        Uscita Magnicon con 50 ohm in serie: su un carico da 50 ohm la linea ha meta' della tensione a vuoto.
+        - Modo V-Phi: sempre acceso. La rampa e' a ~100 Hz, dove la RFSoC (accoppiata in AC) non carica
+          la linea neanche con il tee: l'oscilloscopio legge la tensione a vuoto.
+        - Modo rumore: spento con il tee (ai MHz la RFSoC e' circa 50 ohm in parallelo e il tee legge gia'
+          la tensione di linea), acceso senza tee (oscilloscopio da solo, lettura a vuoto)."""
+        return self.mode == "vphi" or not self.tee
+
     def info(self):
         return {"type": "info", "scope": self.scope.idn if self.scope else None,
                 "scope_err": self.scope_err,
                 "elec": self.elec.port_name if self.elec else None, "elec_err": self.elec_err,
                 "ident": getattr(self, "ident", None) if self.elec else None,
-                "running": self.running, "armed": self.armed, "corr50": self.corr50,
+                "running": self.running, "armed": self.armed, "corr50": self.corr50, "tee": self.tee,
                 "vphi_hw": self.vphi_hw, "mode": self.mode, "noise_nwin": self.noise_nwin}
 
     # ------------------------------------------------------------- thread
@@ -228,8 +240,7 @@ class App:
 
     def analyze_vphi(self, r):
         """V-Phi del canale con il monitor acceso (uno solo), sul record r.
-        L'analisi usa la tensione a vuoto (traccia x2 se il ÷2 e' attivo) e riporta anche
-        VPhi su 50 ohm (uscita Magnicon con 50 ohm in serie: meta' della tensione a vuoto)."""
+        L'analisi usa le tracce come sono mostrate, cioe' la tensione di linea (carico 50 ohm)."""
         mon = [c for c, st in sorted(self.status.items()) if st["params"]["gen_monitor_on"]]
         if not mon:
             return None
@@ -240,16 +251,13 @@ class App:
         g1 = p["gen1"]
         if not p["gen1_on"] or g1["source"] != "Phib" or g1["wave"] != "triangle":
             return {"ch": c, "error": "serve il generatore 1 acceso, triangolare, su Phib"}
-        k = 2.0 if self.corr50 else 1.0
         try:
-            a = vphi.analyze(r["t"], r[f"CH{c}"] * k, r["CH4"] * k, pp_uA=g1["amp_pp"],
-                             halfwidth=self.vphi_hw)
+            a = vphi.analyze(r["t"], r[f"CH{c}"], r["CH4"], pp_uA=g1["amp_pp"], halfwidth=self.vphi_hw)
         except ValueError as e:
             return {"ch": c, "error": str(e)}
-        self.vphi_cal[c] = {"VPhi_open": a["VPhi_V_per_Phi0"], "err": a["VPhi_err"], "t": time.time(),
+        self.vphi_cal[c] = {"VPhi": a["VPhi_V_per_Phi0"], "err": a["VPhi_err"], "t": time.time(),
                             "source": "fit dal vivo", "wp": wp_key(self.status[c]["dump"])}
-        a.update(ch=c, halfwidth=self.vphi_hw, disp_factor=1.0 / k, pp_uA=g1["amp_pp"],
-                 VPhi_50ohm=a["VPhi_V_per_Phi0"] / 2, VPhi_50ohm_err=a["VPhi_err"] / 2,
+        a.update(ch=c, halfwidth=self.vphi_hw, disp_factor=1.0, pp_uA=g1["amp_pp"],
                  Ib_uA=p["Ib_uA"], Vb_uV=p["Vb_uV"], Phib_uA=p["Phib_uA"],
                  navg=r["meta"].get("navg", 1), t_acq=r["meta"]["t_acq"])
         return a
@@ -294,6 +302,7 @@ class App:
             self.noise_buf = noise.NoiseBuffer(DATA / "noise_buffer", n_rec)
         self.noise_buf.resize(n_rec)
         codes, scaling, keys, valid, chinfo = {}, {}, {}, {}, {}
+        lf = 0.5 if self.corr50 else 1.0   # lettura dell'oscilloscopio -> tensione di linea
         for c in noise.CHANNELS:
             v = r[f"CH{c}"]
             std, clip, scale = float(np.std(v)), r["meta"][f"CH{c}_clip"], self.noise_scale[c]
@@ -302,7 +311,7 @@ class App:
             st = self.status.get(c)
             keys[c] = noise_key(st["dump"], scale) if st else f"?|{scale:g}"
             valid[c] = not clip
-            chinfo[c] = {"std": std, "clip": clip, "scale": scale,
+            chinfo[c] = {"std": std * lf, "clip": clip, "scale": scale,
                          "gen_on": bool(st and (st["params"]["gen1_on"] or st["params"]["gen2_on"]))}
             new = noise.scale_for(std, scale, clip)
             if new != scale:
@@ -316,16 +325,16 @@ class App:
                "nwin": self.noise_nwin, "n_rec_target": n_rec,
                "win_per_rec": [noise.windows_per_record(), noise.windows_per_record(nps=noise.NPS_HF)],
                "nperseg": [noise.NPS_LF, noise.NPS_HF], "f_split": noise.F_SPLIT,
-               "t_rec": self.noise_t_rec, "ch": {}}
+               "t_rec": self.noise_t_rec, "corr50": self.corr50, "ch": {}}
         for c in noise.CHANNELS:
             P, k = self.noise_buf.average(c, keys[c])
             cal = self.vphi_cal.get(c)
             vp = None
             if cal:
-                vp = {k2: cal[k2] for k2 in ("VPhi_open", "err", "t", "source")}
+                vp = {k2: cal[k2] for k2 in ("VPhi", "err", "t", "source")}
                 vp["wp_match"] = bool(self.status.get(c)) and cal["wp"] == wp_key(self.status[c]["dump"])
             msg["ch"][str(c)] = {**chinfo[c], "n_rec": k, "vphi": vp,
-                                 "psd": None if P is None else [float(f"{x:.4g}") for x in P]}
+                                 "psd": None if P is None else [float(f"{x * lf * lf:.4g}") for x in P]}
         self.push(msg)
 
     def elec_thread(self):
@@ -367,8 +376,8 @@ class App:
             if "on" in m:
                 self.mode = "noise" if m["on"] else "vphi"
             return self.info()
-        if cmd == "corr50":
-            self.corr50 = bool(m["on"])
+        if cmd == "tee":
+            self.tee = bool(m["on"])
             return self.info()
         if cmd == "arm":
             self.armed = bool(m["on"])
@@ -484,6 +493,7 @@ class App:
             if self.last_vphi:
                 g.attrs["vphi"] = json.dumps(self.last_vphi)
             g.attrs["correction_50ohm"] = self.corr50
+            g.attrs["tee"] = self.tee
             g.attrs["scope_meta"] = json.dumps(r["meta"])
             try:
                 g.attrs["scope_settings"] = json.dumps(self.scope.settings())
@@ -531,6 +541,8 @@ def main():
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--serial", default=None, help="porta seriale (default: ricerca per VID/PID)")
     ap.add_argument("--scope", default=DEFAULT_RESOURCE)
+    ap.add_argument("--senza-tee", action="store_true",
+                    help="oscilloscopio da solo sull'uscita SQUID, senza tee verso la RFSoC: ÷2 acceso anche in modo rumore")
     ap.add_argument("--data-dir", default=str(DATA), help="cartella per actions.log e file .h5")
     args = ap.parse_args()
     DATA = Path(args.data_dir).expanduser().resolve()
