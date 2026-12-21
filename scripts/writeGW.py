@@ -27,65 +27,76 @@ def log(message='',level=1):
     print(out)
     return
 
-
-
-        
-def write_gw_data(raw_data_folder = "received_data", data_key="arr_0",delete=True,writer=None, tentac_folder_name="for_tentacular"):
+def write_gw_data(raw_data_folder="received_data", data_key="arr_0", delete=True, writer=None, tentac_folder_name="for_tentacular"):
     lista = np.array(listdir(raw_data_folder))
+    lista_to_del = []
 
-    lista_to_del = []  #list of file to delate after writing
-    
     for el in lista:
-
         if "config" in el:
-            #print("processing",el)
-
             number = re.findall(r'\d+', el)[0]
-        
-            #load config metadata into dictionary
-            with open(raw_data_folder+"/"+el) as f:
-                dic = json.load(f)
-            
-            #load i,q data into the dictionary
+            config_path = raw_data_folder + "/" + el
+            idata_path  = raw_data_folder + "/" + "ivals_" + str(number) + ".npz"
+            qdata_path  = raw_data_folder + "/" + "qvals_" + str(number) + ".npz"
+
+            # --- NUOVO: salta se il file config è vuoto o incompleto ---
+            if os.path.getsize(config_path) == 0:
+                print(f"warning: {el} è vuoto, skip")
+                continue
+
+            # --- NUOVO: aspetta che anche i file .npz siano presenti e non vuoti ---
+            if not os.path.exists(idata_path) or not os.path.exists(qdata_path):
+                print(f"warning: file npz mancanti per {number}, skip")
+                continue
+            if os.path.getsize(idata_path) == 0 or os.path.getsize(qdata_path) == 0:
+                print(f"warning: file npz vuoti per {number}, skip")
+                continue
+
+            # --- NUOVO: carica il JSON con gestione errore esplicita ---
             try:
-                idata = np.load(raw_data_folder+"/"+"ivals_"+str(number)+".npz")
-                qdata = np.load(raw_data_folder+"/"+"qvals_"+str(number)+".npz")
-            except Exception as e: 
+                with open(config_path) as f:
+                    content = f.read()
+                if not content.strip():
+                    print(f"warning: {el} è vuoto dopo lettura, skip")
+                    continue
+                dic = json.loads(content)
+            except json.JSONDecodeError as e:
+                print(f"warning: JSON malformato in {el}: {e}, skip")
+                continue
+
+            # carica i dati i/q
+            try:
+                idata = np.load(idata_path)
+                qdata = np.load(qdata_path)
+            except Exception as e:
                 print("warning:", e)
-                continue              
-                
-                
+                continue
+
             i = 0
             for key in dic.keys():
                 dic[key]["i"] = idata[data_key][i].astype("int32")
                 dic[key]["q"] = qdata[data_key][i].astype("int32")
-                i +=1
-            
-            #write the data for each channel
+                i += 1
+
             for key in dic.keys():
-                writer.write_data(resonance_label=key,dictionary=dic[key])
+                writer.write_data(resonance_label=key, dictionary=dic[key])
+
             lista_to_del.append(el)
-            lista_to_del.append("ivals_"+str(number)+".npz")
-            lista_to_del.append("qvals_"+str(number)+".npz")
+            lista_to_del.append("ivals_" + str(number) + ".npz")
+            lista_to_del.append("qvals_" + str(number) + ".npz")
 
-    Path(raw_data_folder).parent.joinpath(tentac_folder_name).mkdir(parents=True, exist_ok=True)      
     print(lista_to_del)
-    for el in lista_to_del:
-        subprocess.call(["cp",raw_data_folder + "/"+el, tentac_folder_name + "/"+el])  
-    #delete or move the files
-    if delete == True:
+    if delete:
         for el in lista_to_del:
-            os.remove(raw_data_folder + "/"+el)
+            os.remove(raw_data_folder + "/" + el)
     else:
-        Path(raw_data_folder+"/processed_data").mkdir(parents=True, exist_ok=True)
+        Path(raw_data_folder + "/processed_data").mkdir(parents=True, exist_ok=True)
         for el in lista_to_del:
-            subprocess.call(["mv",raw_data_folder + "/"+el, raw_data_folder+"/processed_data/"+el])  
-    return
+            subprocess.call(["mv", raw_data_folder + "/" + el, raw_data_folder + "/processed_data/" + el])
+
         
-
-
-
-
+ #Path(raw_data_folder).parent.joinpath(tentac_folder_name).mkdir(parents=True, exist_ok=True)      
+'''for el in lista_to_del:
+    subprocess.call(["cp",raw_data_folder + "/"+el, tentac_folder_name + "/"+el])''' # better not fill for_tentacular
 
 
 def main():
