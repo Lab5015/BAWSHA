@@ -57,7 +57,7 @@ import numpy as np
 # The TBS2000B driver is expected to live next to this script (or on sys.path)
 # ---------------------------------------------------------------------------
 import sys
-sys.path.insert(0, "/home/bausciadaq/BAWSHA/src/instruments/")
+sys.path.insert(0, "/home/bausciadaq/installs/BAWSHA/src/instruments/")
 from TBS2000B import TBS2000B  # now Python can find it
 
 
