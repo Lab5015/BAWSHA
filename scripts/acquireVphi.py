@@ -24,9 +24,13 @@ def find_vphi(time,volt,ramp,thr1=50,npt=15,plot=True):
     else:
         pcut = ii[np.where(np.diff(ii)>=thr1)[0][-1]]+1
         pmin = pcut+np.argmin(ramp[pcut:pmax])
+        
+
     time = time[pmin:pmax]
     volt = volt[pmin:pmax]
-    
+    ramp = ramp[pmin:pmax]
+
+
     #calibrate, i.e. time --> flux
     peaks, _ = find_peaks(volt,height=np.max(volt)*0.9,distance=int(len(volt)*0.10))
 
@@ -38,7 +42,8 @@ def find_vphi(time,volt,ramp,thr1=50,npt=15,plot=True):
     m = (1-0)/(time[peaks][1]-time[peaks][0])
     q = 0-m*time[peaks][0]
     flux = time*m+q
-    pstart = np.where((flux>=0.5)&(volt>=0))[0][0]
+    #pstart = np.where((flux>=0.5)&(volt>=0))[0][0]
+    pstart = np.where(ramp>=0)[0][0]
     npt_u = npt
     npt_d = npt
     xfit = flux[pstart-npt_d:pstart+npt_u]
@@ -51,6 +56,7 @@ def find_vphi(time,volt,ramp,thr1=50,npt=15,plot=True):
         plt.plot(flux,volt,"o",ms=1,c="k")
         plt.plot(xfit,yfit,"o",ms=2,c="magenta")    
         plt.axhline(0,ls="--",color="grey",alpha=0.6)
+        plt.axvline(flux[pstart],ls="--",color="grey",alpha=0.6)
         plt.plot(xx,yy,c="r",ls="--",lw=2,label=r"$V_{\Phi} \sim $"+str(VPHI) +r" (V/$\Phi_0$)")
         plt.legend()
         plt.xlabel(r"$\Phi$ ($\Phi_0$)")
