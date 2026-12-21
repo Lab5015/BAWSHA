@@ -1,0 +1,185 @@
+[System Setup]
+>="Text Start
+
+Date_Time:	10-11-26_14-41-02
+SQUID Viewer:	v3.3.22
+Channels in system:	1
+
+Channel number:	1
+Firmware version:	0.17
+Board ID:	1005-XXF-1-20MHz
+Case ID/Board#:	712/1312
+Bias
+Ib:	11.90
+Ib Range:	n/a
+Vb:	177.29
+Phib:	13.20
+Phib disconnected:	OFF
+Phio:	n/a
+Ib to zero:	OFF
+Vb to zero:	OFF
+Phib to zero:	OFF
+Phio to zero:	n/a
+Bias Mode:	n/a
+fb:	n/a
+Auto Vb mode:	n/a
+Aux Sources
+I:	15.09
+I range:	LOW
+PhiX/Cal.Pulse:	7.66
+PhiX disconnect:	ON
+I on/off:	OFF
+PhiX on/off:	OFF
+Pulse duration:	25.05
+Time between Pulses:	0.10
+Int. Reset @ Pulse:	OFF	
+Pulse mode:	OFF
+Bandwidth:	n/a
+Fast settling:	n/a
+RL:	50.0
+Mode
+Mode:	AMP
+Rf Amp:	OFF
+Rf FLL:	10.0 kOhm
+RfX Amp:	OFF
+RfX FLL:	OFF
+Ext. Flux Amp:	OFF
+Ext. Flux FLL:	OFF
+Input termin. Amp:	ON
+Input termin. FLL:	ON
+Amp gain:	2000
+Amp Bandw:	20 MHz
+Gain Bandw. Prod.:	0.23 GHz
+Amp gain:	+
+SQUID gain:	+
+Amp BW mode:	n/a
+Integrator mode:	n/a
+Hardware
+Io adjust:	OFF
+SQUID Dummy:	OFF
+Out Coupling:	DC
+Ext. flux termination:	OFF
+Integrator Reset:	OFF
+Line shunt:	ON
+IoTC:	-2.50
+VoTC:	-142.67
+AC gain:	-0.36
+Digital AUX:	OFF
+Source mode:	normal
+Io:	5.36
+Vo:	4.15
+Auto Vbo:	n/a
+Rf*:	n/a
+Raux*:	n/a
+Rh*:	n/a
+Wire scheme:	n/a
+Source range:	n/a
+Ib delay:	n/a
+Vb Delay:	n/a
+Overload
+Ovl Mode:	OFF
+DFC step size:	0.99
+Ovl thresh:	10.00
+AR thresh:	10.00
+DFC thresh:	10.00
+Generator1
+Frequency:	22.13
+G1 source:	Phib
+G1 peak-to-peak:	132.46
+G1 waveform:	triangle
+G1 freq. divider:	OFF
+G1 phase shift:	OFF
+G1 offset 1/2pp:	OFF
+G1 on/offt:	OFF
+Generator2
+G2 source:	Ib
+G2 peak-to-peak:	0.01
+G2 waveform:	triangle
+G2 freq. divider:	OFF
+G2 phase shift:	OFF
+G1 offset 1/2pp:	OFF
+G2 on/offt:	OFF
+Monitor on/offt:	OFF
+Heater
+Time:	0.10
+PWM%:	25.10
+PWM on/off:	OFF
+JJ Heater:	OFF
+Bias off:	ON
+Other sources off:	ON
+JJ voltage limit:	ON
+Amp mode:	ON
+Wait (s):	1
+ADC
+Temp:	32.0
+V-Vb:	16
+OUT:	0.00
++V2:	12.5
+-V2:	-12.6
++V3:	6.3
+-V3:	-6.4
+
+EXTENSION BOARD
+
+TES1
+I:	n/a
+I range:	n/a
+Pulse Ampl.:	n/a
+I on/off:	n/a
+Pulse Ampl. on/off:	n/a
+Pulse duration:	n/a
+Time between Pulses:	n/a
+Pulse mode:	n/a	
+Pulse Source:	n/a	
+RL:	n/a	
+
+TES2
+I:	n/a
+I range:	n/a
+Pulse Ampl.:	n/a
+I on/off:	n/a
+Pulse Ampl. on/off:	n/a
+RL:	n/a	
+
+LNCS
+I:	n/a
+I disconnect:	n/a
+I on/off:	n/a
+Bandwidth:	n/a
+Fast Settling:	n/a	
+
+CS
+I1:	n/a
+I1 on/off:	n/a
+RL1:	n/a
+I2:	n/a
+I2 on/off:	n/a
+I2 disconnect:	n/a	
+RL2:	n/a	
+TES1 mode:	n/a	
+TES2 mode:	n/a	
+
+AMP
+Amplifier:	n/a	
+
+Text End"
+
+[System State]
+Parameter0="07802800043B0A257001AB1EC0246DC66468D96466646000CFFFFFFFFFFFF80023DB088060000644000F1000F4036008820000000100007C7C7C04100000000000000000000000079E3400001190001000006"
+
+[View]
+Open?=383
+Pos="8#64#340#413\0D\0A22#448#502#801\0D\0A937#465#1291#802\0D\0A1210#74#1511#330\0D\0A372#37#777#413\0D\0A519#476#895#805\0D\0A1145#378#1521#592\0D\0A0#0#0#0\0D\0A760#58#1142#434\0D\0A704#619#929#833\0D\0A720#83#1125#487\0D\0A"
+colored?=FALSE
+
+[Generator Palette]
+G1Wave="0#0#0\0D\0A1#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Wave="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1Div="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Div="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1Phase="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Phase="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1Offs="0#1#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G2Offs="0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A0#0#0\0D\0A"
+G1PP="15.101292#7.275877#7.078044\0D\0A134.111262#0.000000#0.000000\0D\0A132.464322#124.497000#120.300472\0D\0A0.000000#0.000000#0.000000\0D\0A41.019990#0.015306#0.000000\0D\0A130.917896#160.010762#140.016899\0D\0A"
+G2PP="0.010991#0.010991#0.010991\0D\0A0.000000#0.000000#0.000000\0D\0A0.000000#0.000000#0.000000\0D\0A0.000000#0.000000#0.000000\0D\0A0.000000#0.000000#0.000000\0D\0A0.059862#0.000000#0.000000\0D\0A"

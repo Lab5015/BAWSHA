@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>SQUID WP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#14161a; --panel:#1c1f25; --line:#2c313a; --text:#d8dde6; --muted:#8a93a3;
+  --ch1:#f2d43d; --ch2:#3fd4e8; --ch3:#e85fd0; --ch4:#5fd35f;
+  --ok:#4caf6a; --bad:#e0594f; --warn:#e0a33f; --accent:#5b8def;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:15px;margin:0 10px 0 0;font-weight:600}
+.pill{padding:3px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px;white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)} .pill.bad{border-color:var(--bad);color:var(--bad)}
+button,select,input{background:#262a32;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 7px;font:inherit}
+button{cursor:pointer} button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+button.armed{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+input[type=number]{width:78px} input.small{width:60px}
+header label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+input.hw{width:90px;font-variant-numeric:tabular-nums;font-size:13px}
+main{padding:10px 14px;display:grid;gap:12px}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.plots{grid-template-columns:1fr}}
+.card h2 button,.card h2 input,.card h2 select{font-weight:400;font-size:12px}
+.mgrid{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 6px;align-items:center}
+.mgrid label{color:var(--muted)} .mgrid .span2{grid-column:span 2} .mgrid .span4{grid-column:span 4}
+button.mini{font-size:11px;padding:0 5px;margin-left:6px;line-height:16px}
+.plotbox{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px}
+.plotbox .hd{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);padding:0 4px 4px}
+.plotbox .hd b{font-size:13px}
+canvas{width:100%;height:240px;display:block;cursor:crosshair}
+.cvwrap{position:relative}
+.zbox{position:absolute;border:1px dashed var(--accent);background:rgba(91,141,239,.15);pointer-events:none}
+button.mini.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.squids{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+.card h2{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.card h3{font-size:12px;margin:10px 0 4px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+table.kv{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.kv td{padding:2px 4px;border-bottom:1px solid #23272e}
+table.kv td:first-child{color:var(--muted);width:42%}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:4px 6px;align-items:center}
+.ctl label{color:var(--muted)}
+.disabled{opacity:.45;pointer-events:none}
+#log{height:150px;overflow:auto;font:12px ui-monospace,monospace;background:#101216;border:1px solid var(--line);border-radius:4px;padding:6px;white-space:pre-wrap}
+.err{color:var(--bad)} .okm{color:var(--ok)}
+table.sc{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.sc td,table.sc th{padding:3px 6px;border-bottom:1px solid #23272e;text-align:left}
+.warnbox{color:var(--warn);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <h1>SQUID WP</h1>
+  <span id="pScope" class="pill">scope: …</span>
+  <span id="pElec" class="pill">elettronica: …</span>
+  <span id="pMode" class="pill" hidden>modo rumore</span>
+  <button id="bRecElec" title="Riprova la connessione all'elettronica">riconnetti elettronica</button>
+  <span style="flex:1"></span>
+  <button id="bRun">▶ run</button>
+  <label title="Tutte le tensioni sono quelle sulla linea verso la RFSoC (carico 50 Ω). Il ÷2 sulla lettura a 1 MΩ è automatico: sempre acceso in modo V-Φ (a ~100 Hz la RFSoC non carica la linea); in modo rumore spento con il tee (ai MHz la RFSoC è ~50 Ω e il tee legge già la linea), acceso senza tee. Spunta se l'oscilloscopio è da solo sull'uscita SQUID."><input type="checkbox" id="cCorr"> senza tee <span id="sDiv2"></span></label>
+  <label title="Media hardware dell'oscilloscopio: serve un trigger stabile (CH4, monitor acceso)">medie <select id="sAvg"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select></label>
+  <select id="sView"><option value="t">vista: tempo</option><option value="xy">vista: XY (vs CH4)</option></select>
+  <label><input type="checkbox" id="cOverlay" checked> CH4 sovrapposto</label>
+  <label title="In vista XY: retta di pendenza VΦ nel punto di lavoro (canale con il monitor acceso)"><input type="checkbox" id="cWP" checked> retta WP</label>
+  <label title="Semiampiezza della finestra del fit di VΦ attorno al punto di lavoro">fit ±<input type="number" id="iHW" value="0.035" step="0.005" min="0.005" max="0.25" class="hw">Φ0</label>
+  <button id="bNoise" title="Modo rumore: l'oscilloscopio passa a 200 000 punti a 125 MS/s, CH1-3 in AC, e il server calcola la PSD (Welch). Le impostazioni V-Phi vengono ripristinate all'uscita. Il generatore del canale va spento.">rumore: OFF</button>
+  <label title="Finestre di Welch da 1,05 ms (risoluzione 954 Hz) per la PSD; ogni record da 1,6 ms ne contiene 2, quindi servono finestre/2 record (~7 s l'uno). Sopra 200 kHz si usano finestre da 33 µs sugli stessi record (96 per record).">finestre <input type="number" id="iNwin" value="20" min="2" max="1000" step="2" class="small"></label>
+  <label title="PSD in densità di flusso: √S_V / |VΦ|, con VΦ dall'ultimo fit V-Φ del canale (o dall'ultimo squid_state_*.json)"><input type="checkbox" id="cPhi"> µΦ0/√Hz</label>
+  <input id="iName" placeholder="file (snapshots)" style="width:120px">
+  <input id="iNote" placeholder="nota" style="width:140px">
+  <button id="bSave">salva</button>
+  <button id="bArm" title="Abilita le scritture verso l'elettronica">scritture: OFF</button>
+</header>
+<main>
+  <section class="plots" id="plots"></section>
+  <section class="plots" id="psdplots"></section>
+
+  <section class="squids" id="squids"></section>
+
+  <section class="card">
+    <h2>Oscilloscopio <span class="row"><button id="bScRead">rileggi</button><button id="bAuto">autoscala CH1-4</button></span></h2>
+    <div id="scWarn" class="warnbox"></div>
+    <div class="row" style="gap:20px;align-items:flex-start">
+      <table class="sc" id="scTable"></table>
+      <div class="ctl">
+        <label>tempo/div [s]</label><input id="hScale" type="number" step="any"><button data-h>imposta</button>
+        <label>record</label><select id="hRec"><option>2000</option><option>20000</option><option>200000</option></select><button data-r>imposta</button>
+        <label>trigger</label><select id="tSrc"><option>CH1</option><option>CH2</option><option>CH3</option><option>CH4</option></select><span></span>
+        <label>livello [V]</label><input id="tLev" type="number" step="any"><span></span>
+        <label>modo</label><select id="tMode"><option>AUTO</option><option>NORMAL</option></select><button data-t>imposta</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Log <span class="row">
+      <select id="rCh"><option>1</option><option>2</option><option>3</option></select>
+      <input id="rCmd" placeholder="es. z8, x8, a8 (scrittura: b01)" style="width:200px">
+      <button id="bRaw">invia</button></span></h2>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const COL = {1:"var(--ch1)",2:"var(--ch2)",3:"var(--ch3)",4:"var(--ch4)"};
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+let ws, wave=null, info={}, nextId=1, pending={}, scopeSet=null;
+
+// ------------------------------------------------------------------ log
+function log(msg, cls){
+  const d=document.createElement("div"); if(cls) d.className=cls;
+  d.textContent=new Date().toLocaleTimeString()+"  "+msg; const L=$("log");
+  L.appendChild(d); while(L.childNodes.length>400) L.removeChild(L.firstChild); L.scrollTop=L.scrollHeight;
+}
+
+// ---------------------------------------------------------- websocket
+function connect(){
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");
+  ws.onopen=()=>{log("connesso al server","okm"); cmd({cmd:"scope_settings"});};
+  ws.onclose=()=>{log("connessione persa, riprovo…","err"); setTimeout(connect,2000);};
+  ws.onmessage=ev=>{
+    const m=JSON.parse(ev.data);
+    if(m.id && pending[m.id]){ pending[m.id](m); delete pending[m.id]; }
+    if(m.ok===false){ log(m.msg,"err"); return; }
+    if(m.type==="wave"){ wave=m; draw(); selftest(); }
+    else if(m.type==="status") showStatus(m);
+    else if(m.type==="info") showInfo(m);
+    else if(m.type==="noise"){ noiseMsg=m; drawPsd(); selftestPsd(); }
+    else if(m.type==="scope_settings") showScope(m);
+    else if(m.type==="error") log(m.src+": "+m.msg,"err");
+    else if(m.type==="ok") log(m.msg,"okm");
+  };
+}
+function cmd(o){ return new Promise(res=>{ o.id=nextId++; pending[o.id]=res; ws.send(JSON.stringify(o)); }); }
+
+function showInfo(m){
+  info=m;
+  const ps=$("pScope"); ps.textContent="scope: "+(m.scope?m.scope.split(",")[1]:"NON connesso"); ps.className="pill "+(m.scope?"ok":"bad"); ps.title=m.scope_err||m.scope||"";
+  const pe=$("pElec"); pe.textContent="elettronica: "+(m.elec?m.elec:"NON connessa"); pe.className="pill "+(m.elec?"ok":"bad"); pe.title=m.elec_err||"";
+  if(!m.elec && m.elec_err) log("elettronica: "+m.elec_err,"err");
+  $("bRun").textContent=m.running?"■ stop":"▶ run"; $("bRun").className=m.running?"on":"";
+  $("cCorr").checked=!m.tee; $("sDiv2").textContent="(÷2 "+(m.corr50?"acceso":"spento")+")";
+  if(m.vphi_hw!==undefined && document.activeElement!==$("iHW")) $("iHW").value=m.vphi_hw;
+  $("bArm").textContent="scritture: "+(m.armed?"ARMATE":"OFF"); $("bArm").className=m.armed?"armed":"";
+  const nz=m.mode==="noise";
+  $("bNoise").textContent="rumore: "+(nz?"ON":"OFF"); $("bNoise").className=nz?"on":"";
+  $("pMode").hidden=!nz; $("pMode").textContent="modo rumore: 125 MS/s, AC · grafici nel tempo fermi";
+  if(m.noise_nwin!==undefined && document.activeElement!==$("iNwin")) $("iNwin").value=m.noise_nwin;
+  drawPsd();
+  document.querySelectorAll(".needarm").forEach(e=>e.classList.toggle("disabled",!(m.armed&&m.elec)));
+  if(m.ident) for(const c of [1,2,3]){ const id=m.ident[c]; if(id) $("id"+c).textContent=`case ${id.case} / board ${id.board} / fw ${id.fw}`; }
+}
+
+// ----------------------------------------------------------- plotting
+function niceTicks(lo,hi,n){
+  if(!(hi>lo)){ hi=lo+1; lo=lo-1; }
+  const span=hi-lo, step0=span/n, mag=Math.pow(10,Math.floor(Math.log10(step0)));
+  const step=[1,2,2.5,5,10].map(k=>k*mag).find(s=>s>=step0)||10*mag;
+  const t=[]; for(let v=Math.ceil(lo/step)*step; v<=hi+1e-12*span; v+=step) t.push(v);
+  return {t,step};
+}
+// tacche logaritmiche su [lo,hi] in log10: decadi etichettate, 2 e 5 come griglia secondaria
+// (etichettate anche loro se l'intervallo e' sotto ~2 decadi)
+function logTicks(lo,hi,unit){
+  const t=[], minor=[], few=(hi-lo)<2.2;
+  for(let d=Math.floor(lo); d<=Math.ceil(hi); d++) for(const k of [1,2,5]){
+    const v=d+Math.log10(k); if(v<lo-1e-9||v>hi+1e-9) continue; (k===1||few?t:minor).push(v); }
+  if(t.length<2){ const n=niceTicks(lo,hi,4); return {t:n.t,minor:[],lab:v=>siFmt(Math.pow(10,v),unit)}; }
+  return {t,minor,lab:v=>siFmt(Math.pow(10,v),unit)};
+}
+function siFmt(x,unit){
+  if(unit==="Hz"){ const [m,p]=[[1e9,"G"],[1e6,"M"],[1e3,"k"],[1,""]].find(([m])=>x>=m*0.999)||[1,""]; return +(x/m).toPrecision(3)+p; }
+  return (x>=0.01&&x<1e4)?String(+x.toPrecision(3)):x.toExponential(0).replace("e+","e");
+}
+function fmt(v,step){ const d=Math.max(0,-Math.floor(Math.log10(step))+ (step/Math.pow(10,Math.floor(Math.log10(step)))%1?1:0)); return Math.abs(v)<1e-12?"0":v.toFixed(Math.min(d,6)); }
+
+function plot(cv, series, o){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  if(cv.width!==W*dpr||cv.height!==H*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
+  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const L=56,R=10,T=8,B=30, pw=W-L-R, ph=H-T-B;
+  let xs=[],ys=[];
+  const prim=series.filter(s=>!s.secondary && !s.noscale);
+  for(const s of prim){ xs.push(Math.min(...s.x),Math.max(...s.x)); ys.push(Math.min(...s.y),Math.max(...s.y)); }
+  let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const pad=(y1-y0)*0.06||Math.abs(y0)*0.1||0.01; y0-=pad; y1+=pad;
+  const ay0=y0, ay1=y1;   // range automatico (home): le tracce secondarie restano riferite a questo
+  if(cv._zoom && cv._zoom.key!==o.key) cv._zoom=null;   // cambiata vista: torna a home
+  cv._key=o.key;
+  if(cv._zoom){ if(cv._zoom.x) [x0,x1]=cv._zoom.x; if(cv._zoom.y) [y0,y1]=cv._zoom.y; }
+  cv._map={L,T,pw,ph,x0,x1,y0,y1};
+  const zb=$("zh"+cv.id.slice(2)); if(zb) zb.classList.toggle("on",!!cv._zoom);
+  const X=v=>L+(v-x0)/(x1-x0||1)*pw, Y=v=>T+ph-(v-y0)/(y1-y0)*ph;
+  g.strokeStyle=cssv("--line"); g.fillStyle=cssv("--muted"); g.font="11px system-ui"; g.lineWidth=1;
+  // assi logaritmici: i dati arrivano gia' in log10, le tacche sono etichettate con 10^v
+  const xt=o.logx?logTicks(x0,x1,o.xunit):niceTicks(x0*o.xk,x1*o.xk,6), yt=o.logy?logTicks(y0,y1,o.yunit):niceTicks(y0,y1,5);
+  const xl=v=>xt.lab?xt.lab(v):fmt(v,xt.step), yl=v=>yt.lab?yt.lab(v):fmt(v,yt.step);
+  g.globalAlpha=.45;
+  for(const v of xt.minor||[]){ const px=X(v); g.beginPath(); g.moveTo(px,T); g.lineTo(px,T+ph); g.stroke(); }
+  for(const v of yt.minor||[]){ const py=Y(v); g.beginPath(); g.moveTo(L,py); g.lineTo(L+pw,py); g.stroke(); }
+  g.globalAlpha=1;
+  g.textAlign="center"; g.textBaseline="top";
+  for(const v of xt.t){ const px=X(v/o.xk); g.beginPath(); g.moveTo(px,T); g.lineTo(px,T+ph); g.stroke(); g.fillText(xl(v),px,T+ph+4); }
+  g.textAlign="right"; g.textBaseline="middle";
+  for(const v of yt.t){ const py=Y(v); g.beginPath(); g.moveTo(L,py); g.lineTo(L+pw,py); g.stroke(); g.fillText(yl(v),L-5,py); }
+  g.textAlign="center"; g.fillText(o.xlabel,L+pw/2,H-10);
+  g.save(); g.translate(12,T+ph/2); g.rotate(-Math.PI/2); g.fillText(o.ylabel,0,0); g.restore();
+  g.save(); g.beginPath(); g.rect(L,T,pw,ph); g.clip();
+  if(o.zero){ // assi del punto di lavoro
+    g.strokeStyle=cssv("--muted"); g.globalAlpha=.6; g.setLineDash([2,3]);
+    if(x0<0&&x1>0){ g.beginPath(); g.moveTo(X(0),T); g.lineTo(X(0),T+ph); g.stroke(); }
+    if(y0<0&&y1>0){ g.beginPath(); g.moveTo(L,Y(0)); g.lineTo(L+pw,Y(0)); g.stroke(); }
+    g.setLineDash([]); g.globalAlpha=1;
+  }
+  for(const s of series){
+    let yy=s.y;
+    if(s.secondary){ // riscalato sul range dell'asse primario
+      const a=Math.min(...s.y), b=Math.max(...s.y), r=(b-a)||1;
+      yy=s.y.map(v=>ay0+(ay1-ay0)*(0.1+0.8*(v-a)/r));
+    }
+    g.strokeStyle=s.color.startsWith("var")?cssv(s.color.slice(4,-1)):s.color;
+    g.globalAlpha=s.alpha||1; g.lineWidth=s.lw||1.2; g.setLineDash(s.dash||[]);
+    const ds=s.ds||2;
+    if(s.dots){ g.fillStyle=g.strokeStyle; for(let i=0;i<s.x.length;i++) g.fillRect(X(s.x[i])-ds/2,Y(yy[i])-ds/2,ds,ds); }
+    else { g.beginPath(); for(let i=0;i<s.x.length;i++){ const px=X(s.x[i]),py=Y(yy[i]); i?g.lineTo(px,py):g.moveTo(px,py);} g.stroke(); }
+  }
+  g.restore(); g.globalAlpha=1; g.setLineDash([]);
+  if(o.notes && o.notes.length){ // riquadro con i valori, in alto a sinistra
+    g.font="12px system-ui"; g.textAlign="left"; g.textBaseline="top";
+    const wmax=Math.max(...o.notes.map(n=>g.measureText(n).width));
+    g.fillStyle=cssv("--bg"); g.globalAlpha=.8; g.fillRect(L+6,T+4,wmax+12,o.notes.length*16+6); g.globalAlpha=1;
+    o.notes.forEach((n,i)=>{ g.fillStyle=i===0?cssv("--text"):cssv("--muted"); g.fillText(n,L+12,T+8+i*16); });
+  }
+}
+
+const plotData={};   // per canale: dati dell'ultimo grafico disegnato (per CSV e PNG)
+const lastVphi={};   // per canale: ultima analisi V-Phi valida
+function buildPlots(){
+  const P=$("plots"); P.innerHTML="";
+  const names={1:"SQUID 1",2:"SQUID 2",3:"SQUID 3",4:"generatore"};
+  for(const c of [1,2,3,4]){
+    P.insertAdjacentHTML("beforeend",`<div class="plotbox"><div class="hd"><span><span class="dot" style="background:${COL[c]}"></span><b>CH${c}</b> ${names[c]}
+      <button class="mini" onclick="savePNG(${c})" title="Salva l'immagine del grafico">PNG</button><button class="mini" onclick="saveCSV(${c})" title="Salva i dati del grafico">CSV</button><button class="mini" id="zh${c}" onclick="zoomHome(${c})" title="${ZOOM_HELP}">⌂ home</button></span><span id="st${c}"></span></div><div class="cvwrap"><canvas id="cv${c}" title="${ZOOM_HELP}"></canvas><div class="zbox" id="zb${c}" hidden></div></div></div>`);
+    setupZoom(c);
+  }
+}
+
+// ---------------------------------------------------- zoom (solo visualizzazione)
+const ZOOM_HELP="trascina: zoom sul riquadro (banda orizzontale o verticale: un solo asse) · Shift+trascina: sposta · Ctrl+rotella: zoom attorno al cursore (con Shift solo asse x) · doppio click o ⌂: vista intera";
+let zoomRaf=0;
+function redrawSoon(){ if(!zoomRaf) zoomRaf=requestAnimationFrame(()=>{ zoomRaf=0; draw(); drawPsd(); }); }
+function zoomHome(c){ $("cv"+c)._zoom=null; redrawSoon(); }
+function setupZoom(c){
+  const cv=$("cv"+c), box=$("zb"+c); let st=null;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  const inv=(m,px,py)=>[m.x0+(px-m.L)/m.pw*(m.x1-m.x0), m.y0+(m.T+m.ph-py)/m.ph*(m.y1-m.y0)];
+  const clampX=(m,px)=>Math.min(Math.max(px,m.L),m.L+m.pw), clampY=(m,py)=>Math.min(Math.max(py,m.T),m.T+m.ph);
+  cv.addEventListener("mousedown",e=>{
+    if(e.button!==0 || !cv._map) return; e.preventDefault();
+    const [px,py]=pos(e); st={px,py,pan:e.shiftKey,m:{...cv._map},key:cv._key};
+  });
+  window.addEventListener("mousemove",e=>{
+    if(!st) return; const m=st.m; let [px,py]=pos(e);
+    if(st.pan){
+      const dx=(px-st.px)/m.pw*(m.x1-m.x0), dy=(py-st.py)/m.ph*(m.y1-m.y0);
+      cv._zoom={key:st.key, x:[m.x0-dx,m.x1-dx], y:[m.y0+dy,m.y1+dy]}; redrawSoon(); return;
+    }
+    px=clampX(m,px); py=clampY(m,py);
+    const w=Math.abs(px-st.px), h=Math.abs(py-st.py);
+    // banda sottile: zoom di un solo asse (riquadro esteso a tutto l'altro asse)
+    const xa=w>=6?[Math.min(px,st.px),Math.max(px,st.px)]:[m.L,m.L+m.pw];
+    const ya=h>=6?[Math.min(py,st.py),Math.max(py,st.py)]:[m.T,m.T+m.ph];
+    Object.assign(box.style,{left:xa[0]+"px",top:ya[0]+"px",width:(xa[1]-xa[0])+"px",height:(ya[1]-ya[0])+"px"});
+    box.hidden=(w<6&&h<6);
+  });
+  window.addEventListener("mouseup",e=>{
+    if(!st) return; const s0=st; st=null; box.hidden=true;
+    if(s0.pan) return;
+    const m=s0.m; let [px,py]=pos(e); px=clampX(m,px); py=clampY(m,py);
+    const w=Math.abs(px-s0.px), h=Math.abs(py-s0.py);
+    if(w<6 && h<6) return;   // semplice click
+    // l'asse non toccato resta com'era (automatico se non era zoomato)
+    const z={key:s0.key, x:cv._zoom?cv._zoom.x:null, y:cv._zoom?cv._zoom.y:null};
+    if(w>=6) z.x=[inv(m,Math.min(px,s0.px),0)[0], inv(m,Math.max(px,s0.px),0)[0]];
+    if(h>=6) z.y=[inv(m,0,Math.max(py,s0.py))[1], inv(m,0,Math.min(py,s0.py))[1]];
+    cv._zoom=z; redrawSoon();
+  });
+  cv.addEventListener("dblclick",()=>zoomHome(c));
+  cv.addEventListener("wheel",e=>{
+    if(!e.ctrlKey || !cv._map) return;    // rotella semplice: scorre la pagina
+    e.preventDefault();
+    const m=cv._map, [px,py]=pos(e), [xc,yc]=inv(m,px,py), f=e.deltaY>0?1.25:0.8;
+    const z=cv._zoom||{key:cv._key,x:null,y:null};
+    z.key=cv._key; z.x=[xc+(m.x0-xc)*f, xc+(m.x1-xc)*f];
+    if(!e.shiftKey) z.y=[yc+(m.y0-yc)*f, yc+(m.y1-yc)*f];
+    cv._zoom=z; redrawSoon();
+  },{passive:false});
+}
+const f3=(v,d=3)=>v==null?"–":v.toFixed(d);
+// VPhi di linea (carico 50 ohm), come le tracce
+function vpMain(v){ return {val:v.VPhi_V_per_Phi0, err:v.VPhi_err, lab:"di linea (50 Ω)"}; }
+function vpHTML(c){ const v=lastVphi[c]; if(!v) return "–"; const q=vpMain(v); return `<b>${f3(q.val,2)}±${f3(q.err,2)} V/Φ0</b> ${q.lab} <span style="color:var(--muted)">(${v.when}, ±${v.halfwidth} Φ0)</span>`; }
+function vphiLines(v){
+  const q=vpMain(v);
+  return [`VΦ(WP) = ${f3(q.val,2)} ± ${f3(q.err,2)} V/Φ0 ${q.lab}`,
+          `V(WP) = ${f3(v.V_wp*v.disp_factor*1e3,1)} mV · fit ±${v.halfwidth} Φ0 (${v.fit_npt} punti, rms ${f3(v.fit_rms_V*1e3,1)} mV)`,
+          `max |dV/dΦ| = ${f3(Math.abs(v.max_slope_V_per_Phi0*v.disp_factor),2)} V/Φ0 a ${v.max_slope_at_Phi0>=0?"+":""}${f3(v.max_slope_at_Phi0,3)} Φ0 dal WP`,
+          `Φ0 = ${f3(v.period_uA,1)} µA di Phib · Ib ${f3(v.Ib_uA,2)} µA · Vb ${f3(v.Vb_uV,1)} µV · Phib ${f3(v.Phib_uA,2)} µA`+(v.navg>1?` · ${v.navg} medie`:"")];
+}
+function draw(){
+  if(!wave) return;
+  const view=$("sView").value, ov=$("cOverlay").checked, t=wave.t, step=wave.step||1;
+  const tspan=t[t.length-1]-t[0];
+  const [xk,xu]= tspan<2e-3?[1e6,"µs"]:tspan<2?[1e3,"ms"]:[1,"s"];
+  const vp=wave.vphi, vok=vp && !vp.error;
+  if(vok && lastVphi[vp.ch]?.t_acq!==vp.t_acq) lastVphi[vp.ch]={...vp, when:new Date().toLocaleTimeString()};
+  for(const c of [1,2,3,4]){
+    const s=wave.meta[`CH${c}_stats`], clip=wave.meta[`CH${c}_clip`];
+    const na=wave.meta.navg||1, unsync=na>1&&wave.meta.forced;
+    let hdr=(na>1?`<b>${na} medie</b> · `:"")+(unsync?'<span class="err">trigger forzato: media non sincronizzata</span> · ':"")+
+      `media ${(s.mean*1e3).toFixed(1)} mV · σ ${(s.std*1e3).toFixed(2)} mV · pp ${(s.vpp*1e3).toFixed(1)} mV · lsb ${(wave.meta[`CH${c}_lsb`]*1e3).toFixed(1)} mV`+(clip?' · <span class="err">CLIP</span>':"");
+    if(vok && vp.ch===c){ const q=vpMain(vp); hdr=`<b style="color:var(--text)">VΦ ${f3(q.val,2)}±${f3(q.err,2)} V/Φ0</b> ${q.lab} (${q.alt}) · `+hdr; }
+    else if(vp && vp.error && vp.ch===c) hdr=`<span class="err">VΦ: ${vp.error}</span> · `+hdr;
+    $("st"+c).innerHTML=hdr;
+    const cv=$("cv"+c), V=wave["CH"+c];
+    if(view==="xy" && c<4 && vok && vp.ch===c && $("cWP").checked){
+      // flusso: sul fronte dal tempo (fit della rampa), altrove dal monitor (piu' rumoroso)
+      const df=vp.disp_factor, i0=Math.ceil(vp.seg[0]/step), i1=Math.floor(vp.seg[1]/step);
+      const f0=Math.ceil(vp.fit[0]/step), f1=Math.floor(vp.fit[1]/step);
+      const phiAll=wave.CH4.map(r=>(r/df-vp.ramp_center_V)*vp.phi_per_ramp_V);
+      const phiT=t.map(tt=>(tt-vp.t_wp)*vp.phi_per_s);
+      const xe=phiT.slice(i0,i1+1), ye=V.slice(i0,i1+1), xf=phiT.slice(f0,f1+1), yf=V.slice(f0,f1+1);
+      const lx=[-0.3,0.3], ly=lx.map(x=>(vp.V_wp+vp.VPhi_V_per_Phi0*x)*df);
+      plot(cv,[{x:phiAll,y:V,color:"var(--muted)",dots:true,alpha:.25},
+               {x:xe,y:ye,color:COL[c],dots:true},
+               {x:xf,y:yf,color:"#ff4fd8",dots:true,ds:4},
+               {x:lx,y:ly,color:"#ff5040",lw:2,dash:[6,4],noscale:true}],
+           {key:"vphi",xlabel:`Φ − Φ(WP) [Φ0]   (fronte di salita a colori, fit in magenta, retta = VΦ al WP)`,ylabel:`CH${c} [V]`,xk:1,zero:true,notes:vphiLines(vp)});
+      plotData[c]={kind:"vphi",vp,cols:["t_s","CH4_V","phi_Phi0","V","on_edge","in_fit"],
+        rows:t.map((tt,i)=>{ const e=i>=i0&&i<=i1; return [tt,wave.CH4[i],e?phiT[i]:phiAll[i],V[i],e?1:0,(i>=f0&&i<=f1)?1:0]; })};
+    } else if(view==="xy" && c<4){
+      const p=elStatus[c];
+      const nmon=Object.values(elStatus).filter(s=>s.gen_monitor_on).length;
+      if(nmon===1 && p && p.gen_monitor_on && p.gen1_on && p.gen1.source==="Phib" && p.gen1.amp_pp){
+        const k=p.gen1.amp_pp/1.0, x=wave.CH4.map(v=>p.Phib_uA+v*k);
+        plot(cv,[{x,y:V,color:COL[c],dots:true}],{key:"xyPhib",xlabel:`Phib [µA] (rampa ${p.gen1.amp_pp.toFixed(0)} µA pp su ${p.Phib_uA.toFixed(2)})`,ylabel:`CH${c} [V]`,xk:1});
+        plotData[c]={kind:"xy",cols:["t_s","CH4_V","Phib_uA","V"],rows:t.map((tt,i)=>[tt,wave.CH4[i],x[i],V[i]])};
+      } else {
+        const mon=Object.entries(elStatus).filter(([k,s])=>s.gen_monitor_on).map(([k])=>"ch"+k);
+        const why=mon.length>1?` — monitor acceso su ${mon.join(", ")}: CH4 è la loro somma`:mon.length?` — monitor su ${mon[0]}, non su ch${c}`:"";
+        plot(cv,[{x:wave.CH4,y:V,color:COL[c],dots:true}],{key:"xyCH4",xlabel:"CH4 [V]"+why,ylabel:`CH${c} [V]`,xk:1});
+        plotData[c]={kind:"xy",cols:["t_s","CH4_V","V"],rows:t.map((tt,i)=>[tt,wave.CH4[i],V[i]])};
+      }
+    } else {
+      const ser=[{x:t,y:V,color:COL[c]}];
+      if(ov && c<4) ser.unshift({x:t,y:wave.CH4,color:COL[4],secondary:true,alpha:.45,dash:[4,3],lw:1});
+      plot(cv,ser,{key:"t",xlabel:`t [${xu}]`,ylabel:`CH${c} [V]`,xk});
+      plotData[c]={kind:"time",cols:c<4?["t_s",`CH${c}_V`,"CH4_V"]:["t_s","CH4_V"],rows:t.map((tt,i)=>c<4?[tt,V[i],wave.CH4[i]]:[tt,V[i]])};
+    }
+    if(plotData[c]) plotData[c].meta={time:new Date().toISOString(),view,navg:na,step,corr50:!!info.corr50,tee:!!info.tee,elec:elStatus[c<4?c:0]};
+  }
+  for(const c of [1,2,3]){ const e=$("vp"+c); if(e) e.innerHTML=vpHTML(c); }
+}
+
+// ------------------------------------------------------- spettri di rumore
+let noiseMsg=null;
+function buildPsd(){
+  const P=$("psdplots"); P.innerHTML="";
+  for(const c of [1,2,3]){
+    const k="p"+c;
+    P.insertAdjacentHTML("beforeend",`<div class="plotbox"><div class="hd"><span><span class="dot" style="background:${COL[c]}"></span><b>PSD CH${c}</b> SQUID ${c}
+      <button class="mini" onclick="savePNG('${k}')" title="Salva l'immagine del grafico">PNG</button><button class="mini" onclick="saveCSV('${k}')" title="Salva lo spettro (V²/Hz di linea e µΦ0/√Hz)">CSV</button><button class="mini" id="zh${k}" onclick="zoomHome('${k}')" title="${ZOOM_HELP}">⌂ home</button></span><span id="st${k}">modo rumore spento: premi "rumore"</span></div><div class="cvwrap"><canvas id="cv${k}" title="${ZOOM_HELP}"></canvas><div class="zbox" id="zb${k}" hidden></div></div></div>`);
+    setupZoom(k);
+  }
+}
+const fHz=x=>siFmt(x,"Hz")+"Hz";
+function drawPsd(){
+  const m=noiseMsg; if(!m) return;
+  const phi=$("cPhi").checked, lf=m.f.map(Math.log10), live=info.mode==="noise";
+  const [nlf,nhf]=m.nperseg, [wlf,whf]=m.win_per_rec;
+  const band=(P,a,b)=>{ let s=0,n=0; m.f.forEach((f,i)=>{ if(f>=a&&f<b){ s+=P[i]; n++; } }); return n?s/n:null; };
+  for(const c of [1,2,3]){
+    const d=m.ch[c], k="p"+c, cv=$("cv"+k); if(!d) continue;
+    let h=`${d.n_rec}/${m.n_rec_target} record · ${d.n_rec*wlf} finestre da ${(nlf/m.fs*1e3).toFixed(2)} ms (Δf ${fHz(m.fs/nlf)}) sotto ${fHz(m.f_split)}, ${d.n_rec*whf} da ${(nhf/m.fs*1e6).toFixed(1)} µs (Δf ${fHz(m.fs/nhf)}) sopra · σ ${(d.std*1e3).toFixed(2)} mV · ${(d.scale*1e3).toFixed(0)} mV/div`;
+    if(d.n_rec<m.n_rec_target && live) h=`<span class="warnbox">parziale: completa fra ~${Math.ceil((m.n_rec_target-d.n_rec)*m.t_rec)} s</span> · `+h;
+    if(d.clip) h+=' · <span class="err">CLIP: record scartato</span>';
+    if(d.rescaled) h+=` · scala → ${(d.rescaled*1e3).toFixed(0)} mV/div`;
+    if(d.gen_on) h=`<span class="err">generatore acceso su ch${c}</span> · `+h;
+    if(!live) h=`<span class="warnbox">ultimo spettro (modo rumore spento)</span> · `+h;
+    if(!d.psd){ $("st"+k).innerHTML=h; const g=cv.getContext("2d"); g.clearRect(0,0,cv.width,cv.height); plotData[k]=null; continue; }
+    const vp=d.vphi, kphi=vp?1e6/Math.abs(vp.VPhi):null;
+    const notes=[];
+    let y, ylab, unit;
+    const lv=(a,b)=>{ const P=band(d.psd,a,b); if(P==null) return "–";
+      return unit==="phi"?`${(Math.sqrt(P)*kphi).toFixed(2)} µΦ0/√Hz`:`${P.toExponential(2)} V²/Hz (${(Math.sqrt(P)*1e9).toFixed(0)} nV/√Hz)`; };
+    if(phi && vp){ y=d.psd.map(p=>Math.sqrt(p)*kphi); ylab="√S_Φ [µΦ0/√Hz]"; unit="phi"; }
+    else { y=d.psd; ylab="S_V [V²/Hz] di linea (50 Ω)"; unit="V2"; }
+    notes.push(`10–100 kHz: ${lv(1e4,1e5)}`, `1–10 MHz: ${lv(1e6,1e7)}`);
+    if(vp) notes.push(`VΦ ${Math.abs(vp.VPhi).toFixed(2)}±${vp.err.toFixed(2)} V/Φ0 di linea (${vp.source}, ${new Date(vp.t*1000).toLocaleTimeString()})`+(vp.wp_match?"":" · ATTENZIONE: punto di lavoro cambiato dopo il fit"));
+    else notes.push(phi?"VΦ non disponibile: spettro in V²/Hz (serve un fit V-Φ del canale)":"VΦ non disponibile");
+    // valori nell'intestazione (sul grafico coprirebbero lo spettro)
+    $("st"+k).innerHTML=`<span style="color:var(--text)">${notes.join(" · ")}</span><br>`+h;
+    const ly=y.map(v=>Math.log10(Math.max(v,1e-30)));
+    plot(cv,[{x:lf,y:ly,color:COL[c],lw:1,alpha:(d.n_rec<m.n_rec_target)?.6:1}],
+         {key:"psd"+unit,xlabel:"f [Hz]",ylabel:ylab,xk:1,logx:true,logy:true,xunit:"Hz",yunit:unit});
+    const p=elStatus[c];
+    plotData[k]={kind:"psd",fname:`CH${c}_psd`,title:`PSD CH${c} SQUID ${c}`,ch:c,
+      lines:[...notes, `${d.n_rec} record · ${d.n_rec*wlf} finestre da ${(nlf/m.fs*1e3).toFixed(2)} ms sotto ${fHz(m.f_split)}, ${d.n_rec*whf} da ${(nhf/m.fs*1e6).toFixed(1)} µs sopra · fs ${fHz(m.fs).replace("Hz","S/s")}`],
+      cols:["f_Hz","S_V_V2_per_Hz",...(vp?["sqrtS_Phi_uPhi0_per_sqrtHz"]:[])],
+      rows:m.f.map((f,i)=>vp?[f,d.psd[i],Math.sqrt(d.psd[i])*kphi]:[f,d.psd[i]]),
+      head:[`# PSD CH${c} SQUID ${c}, ${new Date(m.t*1000).toISOString()}`,
+            `# Welch, finestra di Hann, sovrapposizione 50 %, unilatera; fs ${m.fs} S/s, record ${(2e5/m.fs*1e3).toFixed(2)} ms, CH${c} in AC a ${d.scale} V/div`,
+            `# f < ${m.f_split} Hz: nperseg ${nlf} (${d.n_rec*wlf} finestre); f >= ${m.f_split} Hz: nperseg ${nhf} (${d.n_rec*whf} finestre); ${d.n_rec}/${m.n_rec_target} record`,
+            `# S_V e sigma: tensione di linea (carico 50 Ohm)${m.corr50?", lettura a 1 MOhm divisa per 2 (senza tee)":", letta sul tee"}. sigma record ${d.std} V`+(d.gen_on?" · GENERATORE ACCESO":""),
+            ...(vp?[`# sqrtS_Phi = sqrt(S_V)/|VPhi|, VPhi = ${vp.VPhi} +- ${vp.err} V/Phi0 (${vp.source}, ${new Date(vp.t*1000).toISOString()})${vp.wp_match?"":", punto di lavoro cambiato dopo il fit"}`]:[]),
+            ...(p?[`# ${p.mode} Ib_uA=${p.Ib_uA} Vb_uV=${p.Vb_uV} Phib_uA=${p.Phib_uA} I_uA=${p.I_uA} PhiX_uA=${p.PhiX_uA} PhiX_disconnected=${p.PhiX_disconnected} amp_bw=${p.amp_bw}`]:[])]};
+  }
+}
+
+// ------------------------------------------------- esportazione grafici
+function stamp(){ const d=new Date(), z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}-${z(d.getSeconds())}`; }
+function download(name, href){ const a=document.createElement("a"); a.href=href; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function fbase(c){ const pd=plotData[c]||{}; return pd.fname||`CH${c}_${pd.kind||"plot"}`; }
+function savePNG(c){ download(`${fbase(c)}_${stamp()}.png`, pngURL(c)); }
+function pngURL(c){
+  const cv=$("cv"+c), pd=plotData[c]||{}, dpr=window.devicePixelRatio||1;
+  const lines=[pd.title?`${pd.title} · ${new Date().toLocaleString()}`:`CH${c} ${c<4?"SQUID "+c:"generatore"} · ${new Date().toLocaleString()} · vista ${pd.meta?.view==="xy"?"XY":"tempo"}`];
+  const ch=pd.ch??c, p=elStatus[ch]; if(ch<4 && p) lines.push(`${p.mode} · Ib ${f3(p.Ib_uA,2)} µA · Vb ${f3(p.Vb_uV,1)} µV · Phib ${f3(p.Phib_uA,2)} µA · PhiX ${f3(p.PhiX_uA,2)} µA · I ${f3(p.I_uA,2)} µA`);
+  if(pd.meta && pd.meta.navg>1) lines.push(`${pd.meta.navg} medie`);
+  if(pd.lines) lines.push(...pd.lines);
+  const hh=(lines.length*18+10)*dpr, out=document.createElement("canvas");
+  out.width=cv.width; out.height=cv.height+hh;
+  const g=out.getContext("2d"); g.fillStyle=cssv("--panel"); g.fillRect(0,0,out.width,out.height);
+  g.scale(dpr,dpr); g.font="13px system-ui"; g.textBaseline="top";
+  lines.forEach((l,i)=>{ g.fillStyle=i?cssv("--muted"):cssv("--text"); g.fillText(l,10,6+i*18); });
+  g.setTransform(1,0,0,1,0,0); g.drawImage(cv,0,hh);
+  return out.toDataURL("image/png");
+}
+function saveCSV(c){ const pd=plotData[c]; if(!pd){ log("nessun dato da salvare","err"); return; }
+  download(`${fbase(c)}_${stamp()}.csv`, URL.createObjectURL(new Blob([csvText(c)],{type:"text/csv"}))); }
+function csvText(c){
+  const pd=plotData[c];
+  if(pd.head) return [...pd.head, pd.cols.join(","), ...pd.rows.map(r=>r.map(x=>typeof x==="number"?+x.toPrecision(6):x).join(","))].join("\n")+"\n";
+  const head=[`# CH${c} ${c<4?"SQUID "+c:"generatore"}, ${pd.meta.time}, vista ${pd.meta.view}, medie ${pd.meta.navg}, decimazione ${pd.meta.step}`,
+              pd.meta.corr50?`# tensioni di linea (carico 50 Ohm): lettura a 1 MOhm divisa per 2 (${pd.meta.tee?"sul tee, a bassa frequenza la RFSoC non carica la linea":"oscilloscopio senza tee"})`:`# tensioni di linea (carico 50 Ohm), lette sul tee verso la RFSoC`];
+  const p=pd.meta.elec; if(p) head.push(`# ${p.mode} Ib_uA=${p.Ib_uA} Vb_uV=${p.Vb_uV} Phib_uA=${p.Phib_uA} PhiX_uA=${p.PhiX_uA} I_uA=${p.I_uA}`);
+  if(pd.vp){ const v=pd.vp;
+    head.push(`# VPhi_V_per_Phi0=${v.VPhi_V_per_Phi0} VPhi_err=${v.VPhi_err} V_wp_V=${v.V_wp} halfwidth_Phi0=${v.halfwidth} fit_npt=${v.fit_npt}`);
+    head.push(`# period_uA=${v.period_uA} max_slope_V_per_Phi0=${v.max_slope_V_per_Phi0} max_slope_at_Phi0=${v.max_slope_at_Phi0} pp_uA=${v.pp_uA}`);
+    head.push(`# phi_Phi0: sul fronte (on_edge=1) dal tempo, altrove dal monitor CH4`); }
+  const body=pd.rows.map(r=>r.map(x=>typeof x==="number"?+x.toPrecision(8):x).join(","));
+  return [...head, pd.cols.join(","), ...body].join("\n")+"\n";
+}
+// autotest dell'esportazione: http://localhost:8765/?selftest=1 scrive l'esito nel log
+let selftestDone=false;
+function selftest(){
+  if(selftestDone || !new URLSearchParams(location.search).get("selftest")) return; selftestDone=true;
+  for(const c of [1,2,3,4]){ try{ const t=csvText(c), u=pngURL(c); const L=t.split("\n");
+    log(`selftest CH${c}: CSV ${L.length} righe, colonne [${L.find(l=>!l.startsWith("#"))}], ${L.filter(l=>l.startsWith("# VPhi")).length?"con VPhi":"senza VPhi"} · PNG ${u.length} byte (${u.slice(0,15)})`,"okm"); }
+    catch(e){ log(`selftest CH${c}: ERRORE ${e}`,"err"); } }
+  const first=csvText(1).split("\n").slice(0,7).join(" | "); log("CSV CH1: "+first.slice(0,400));
+}
+
+let selftestPsdDone=false;
+function selftestPsd(){
+  if(selftestPsdDone || !new URLSearchParams(location.search).get("selftest")) return; selftestPsdDone=true;
+  for(const c of [1,2,3]){ const k="p"+c; try{ const t=csvText(k), u=pngURL(k); const L=t.split("\n");
+    log(`selftest PSD CH${c}: CSV ${L.length} righe, colonne [${L.find(l=>!l.startsWith("#"))}], prima riga dati [${L.find(l=>/^[0-9]/.test(l))}] · PNG ${u.length} byte`,"okm"); }
+    catch(e){ log(`selftest PSD CH${c}: ERRORE ${e}`,"err"); } }
+}
+
+// ----------------------------------------------------- pannelli SQUID
+// voci dei menu della Mode palette (manuale XXF-1 p. 60-62; stesse etichette del driver)
+const RF=["OFF","0.70","0.75","0.91","1.00","2.14","2.31","2.73","3.00","7.00","7.50","9.10","10.0","23.1","30.0","100"], GBP=["0.23","0.27","0.30","0.38","0.47","0.55","0.66","0.82","1.04","1.28","1.50","1.80","2.25","2.80","3.30","4.00","5.00","6.20","7.20"], BW=["acAmp OFF","0.2 MHz","0.7 MHz","1.5 MHz","3.5 MHz","20 MHz","Full"];
+const RFX=["OFF","2.5","10"], EXF=["OFF","2.0","2.5","10"];
+const opts=a=>a.map(x=>`<option>${x}</option>`).join("");
+const MODE_MAP=[["mRfa","Rf_amp_kOhm"],["mRff","Rf_fll_kOhm"],["mRxa","RfX_amp"],["mRxf","RfX_fll"],["mExa","ExtFlux_amp"],["mExf","ExtFlux_fll"],
+  ["mGain","amp_gain"],["mBw","amp_bw"],["mGbp","gbp_GHz"],["mIta","in_term_amp"],["mItf","in_term_fll"],["mAgp","amp_gain_positive"],["mSgn","squid_gain_negative"]];
+const dirtyMode={1:false,2:false,3:false};
+function fillMode(c,p){ for(const [id,k] of MODE_MAP){ const e=$(id+c); if(e.type==="checkbox") e.checked=!!p[k]; else e.value=String(p[k]); } }
+function resetMode(c){ dirtyMode[c]=false; if(elStatus[c]) fillMode(c,elStatus[c]); }
+async function setModeCfg(c){
+  const p=elStatus[c]; if(!p) return;
+  const v={};
+  for(const [id,k] of MODE_MAP){ const e=$(id+c); const x=e.type==="checkbox"?e.checked:e.value; if(String(x)!==String(p[k])) v[k]=(k==="amp_gain")?parseInt(x):x; }
+  if(!Object.keys(v).length){ log(`ch${c} Mode: nessuna modifica`); return; }
+  log(`ch${c} Mode → ${JSON.stringify(v)}`);
+  const r=await cmd({cmd:"set",ch:c,param:"mode_cfg",value:v}); if(r.ok) log(r.msg,"okm");
+  dirtyMode[c]=false;
+}
+function buildSquids(){
+  const S=$("squids"); S.innerHTML="";
+  for(const c of [1,2,3]){
+    S.insertAdjacentHTML("beforeend",`
+    <div class="card" id="sq${c}">
+      <h2><span><span class="dot" style="background:${COL[c]}"></span>SQUID ${c}</span><span style="font-weight:400;color:var(--muted);font-size:11px" id="id${c}"></span></h2>
+      <table class="kv" id="kv${c}"><tr><td colspan=2 style="color:var(--muted)">nessuna lettura</td></tr></table>
+      <h3>Bias e modo</h3>
+      <div class="ctl needarm disabled">
+        <label>Ib [µA]</label><input type="number" step="0.01" id="Ib${c}"><button onclick="setp(${c},'Ib')">imposta</button>
+        <label>Vb [µV]</label><input type="number" step="0.5" id="Vb${c}"><button onclick="setp(${c},'Vb')">imposta</button>
+        <label>Phib [µA]</label><input type="number" step="0.1" id="Phib${c}"><button onclick="setp(${c},'Phib')">imposta</button>
+        <label>modo</label><select id="mode${c}"><option>AMP</option><option>FLL</option></select><button onclick="setp(${c},'mode')">imposta</button>
+      </div>
+      <h3>Sorgenti ausiliarie</h3>
+      <div class="ctl needarm disabled">
+        <label>PhiX [µA]</label><input type="number" step="0.1" id="PhiX${c}"><button onclick="setp(${c},'PhiX')">imposta</button>
+        <label>I [µA]</label><span class="row"><input type="number" step="0.1" id="I${c}"><select id="Ir${c}"><option>LOW</option><option>HIGH</option></select></span><button onclick="setI(${c})">imposta</button>
+        <label>interruttori</label><span class="row"><label title="Set To Zero di I (verificato: azzera la polarizzazione del sensore)"><input type="checkbox" id="Ion${c}"> I a zero</label><label title="Set To Zero di PhiX (per analogia con I, non verificato)"><input type="checkbox" id="PXon${c}"> PhiX a zero</label><label><input type="checkbox" id="PXdis${c}"> PhiX disconnect</label></span><button onclick="setSw(${c})">applica</button>
+      </div>
+      <h3>Mode palette</h3>
+      <div class="mgrid needarm disabled">
+        <label>Rf @ Amp</label><select id="mRfa${c}">${opts(RF)}</select><label>Rf @ FLL</label><select id="mRff${c}">${opts(RF)}</select>
+        <label>RfX @ Amp</label><select id="mRxa${c}">${opts(RFX)}</select><label>RfX @ FLL</label><select id="mRxf${c}">${opts(RFX)}</select>
+        <label>Ext.Flux @ Amp</label><select id="mExa${c}">${opts(EXF)}</select><label>Ext.Flux @ FLL</label><select id="mExf${c}">${opts(EXF)}</select>
+        <label>Amp gain</label><select id="mGain${c}">${opts(["1100","1400","1700","2000"])}</select><label>Amp bandw.</label><select id="mBw${c}">${opts(BW)}</select>
+        <label>GBP [GHz]</label><select id="mGbp${c}">${opts(GBP)}</select><span></span><span></span>
+        <label class="span2"><input type="checkbox" id="mIta${c}"> Input term. @ Amp</label><label class="span2"><input type="checkbox" id="mItf${c}"> Input term. @ FLL</label>
+        <label class="span2"><input type="checkbox" id="mAgp${c}"> Amp gain positivo</label><label class="span2"><input type="checkbox" id="mSgn${c}"> SQUID gain negativo</label>
+        <span class="span4" style="text-align:right"><button onclick="resetMode(${c})">annulla</button> <button onclick="setModeCfg(${c})">applica modifiche</button></span>
+      </div>
+      <h3>Generatore 1</h3>
+      <div class="ctl needarm disabled">
+        <label>sorgente</label><select id="gs${c}"><option>Phib</option><option>Ib</option></select><span></span>
+        <label>forma</label><select id="gw${c}"><option>triangle</option><option>sawtooth+</option><option>sawtooth-</option><option>square</option><option>sine</option></select><span></span>
+        <label>ampiezza pp</label><input type="number" step="0.5" id="ga${c}"><span style="color:var(--muted)">µA</span>
+        <label>divisore (indice)</label><input type="number" min="0" max="10" step="1" id="gd${c}" class="small"><button onclick="setGen(${c})">configura</button>
+        <label>uscita</label><span class="row"><label><input type="checkbox" id="ge${c}"> G1 on</label><label><input type="checkbox" id="gm${c}" checked> monitor</label></span><button onclick="genEn(${c})">applica</button>
+      </div>
+      <div class="row" style="margin-top:8px"><button onclick="cmd({cmd:'status',ch:${c}})">rileggi</button></div>
+    </div>`);
+  }
+}
+const yes=b=>b?"ON":"off";
+function showStatus(m){
+  const c=m.channel, p=m.params, a=m.adc, g=p.gen1;
+  $("kv"+c).innerHTML=[
+    ["modo",`<b>${p.mode}</b> · Rf@Amp ${p.Rf_amp_kOhm} · Rf@FLL ${p.Rf_fll_kOhm} kΩ`],
+    ["Ib / Vb",`${p.Ib_uA.toFixed(2)} µA · ${p.Vb_uV.toFixed(1)} µV`],
+    ["Phib",`${p.Phib_uA.toFixed(2)} µA`],
+    ["PhiX (array)",`${p.PhiX_uA.toFixed(2)} µA · a zero ${yes(p.PhiX_to_zero)} · disconnect ${yes(p.PhiX_disconnected)}`],
+    ["I (sensore)",`${p.I_uA.toFixed(2)} µA (${p.I_range}) · a zero ${yes(p.I_to_zero)}`],
+    ["Mode palette",`InTerm Amp ${yes(p.in_term_amp)} / FLL ${yes(p.in_term_fll)} · RfX ${p.RfX_amp}/${p.RfX_fll} · ExtFlux ${p.ExtFlux_amp}/${p.ExtFlux_fll} · GBP ${p.gbp_GHz} GHz · segni Amp ${p.amp_gain_positive?"+":"−"} SQUID ${p.squid_gain_negative?"−":"+"}`],
+    ["a zero",`Ib ${yes(p.Ib_to_zero)} · Vb ${yes(p.Vb_to_zero)} · Phib ${yes(p.Phib_to_zero)}`],
+    ["amplificatore",`gain ${p.amp_gain} · ${p.amp_bw} · GBP idx ${p.gbp_index}`],
+    ["gen 1",`${yes(p.gen1_on)} · ${g.source} ${g.wave} ${g.amp_pp??g.amp_code} pp · div ${g.div_index} · monitor ${yes(p.gen_monitor_on)}`],
+    ["ADC",`T ${a.T_C?.toFixed(1)} °C · V−Vb ${a.V_minus_Vb_uV} µV · OUT ${a.OUT_V} V`],
+    ["VΦ al WP",`<span id="vp${c}">${vpHTML(c)}</span>`],
+    ["a / dump",`<span style="font:11px ui-monospace,monospace" title="${m.dump}">${p.a_raw} · int.reset ${yes(p.int_reset)} · dummy ${yes(p.a_bits.SquidDummy)}</span>`],
+  ].map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+  // precompila i controlli solo se vuoti (non sovrascrive cio' che l'utente sta scrivendo)
+  const pre=(id,v)=>{ const e=$(id); if(e && e.value==="" && document.activeElement!==e) e.value=v; };
+  pre("Ib"+c,p.Ib_uA); pre("Vb"+c,p.Vb_uV); pre("Phib"+c,p.Phib_uA);
+  pre("ga"+c,g.amp_pp??""); pre("gd"+c,g.div_index);
+  pre("PhiX"+c,p.PhiX_uA); pre("I"+c,p.I_uA);
+  if(document.activeElement!==$("mode"+c)) $("mode"+c).value=p.mode;
+  // stato degli interruttori: aggiornato solo se l'utente non li sta modificando
+  if(!dirty[c]){ $("Ir"+c).value=p.I_range; $("Ion"+c).checked=p.I_to_zero; $("PXon"+c).checked=p.PhiX_to_zero; $("PXdis"+c).checked=p.PhiX_disconnected;
+                 $("ge"+c).checked=p.gen1_on; $("gm"+c).checked=p.gen_monitor_on; }
+  elStatus[c]=p;
+  if(!dirtyMode[c]) fillMode(c,p);
+}
+const dirty={1:false,2:false,3:false}, elStatus={};
+async function setI(c){
+  const v={uA:parseFloat($("I"+c).value),range:$("Ir"+c).value};
+  const r=await cmd({cmd:"set",ch:c,param:"I",value:v}); if(r.ok) log(r.msg,"okm");
+}
+async function setSw(c){
+  const sw={I_to_zero:$("Ion"+c).checked,PhiX_to_zero:$("PXon"+c).checked};
+  let r=await cmd({cmd:"set",ch:c,param:"switches",value:sw}); if(r.ok) log(r.msg,"okm");
+  const dis=$("PXdis"+c).checked;
+  if(elStatus[c] && dis!==elStatus[c].PhiX_disconnected){ r=await cmd({cmd:"set",ch:c,param:"PhiX_disconnect",value:dis}); if(r.ok) log(r.msg,"okm"); }
+  dirty[c]=false;
+}
+async function setp(c,param){
+  const v=$(param+c).value;
+  log(`ch${c} ${param} → ${v}`);
+  const r=await cmd({cmd:"set",ch:c,param,value:v});
+  if(r.ok) log(r.msg,"okm");
+}
+async function setGen(c){
+  const v={gen:1,source:$("gs"+c).value,wave:$("gw"+c).value,amp_pp:parseFloat($("ga"+c).value),div_index:parseInt($("gd"+c).value)};
+  log(`ch${c} generatore → ${JSON.stringify(v)}`);
+  const r=await cmd({cmd:"set",ch:c,param:"gen",value:v}); if(r.ok) log(r.msg,"okm");
+}
+async function genEn(c){
+  const v={g1:$("ge"+c).checked,g2:false,monitor:$("gm"+c).checked};
+  const r=await cmd({cmd:"set",ch:c,param:"gen_enable",value:v}); if(r.ok) log(r.msg,"okm");
+  dirty[c]=false;
+}
+
+// ----------------------------------------------------- oscilloscopio
+function showScope(m){
+  scopeSet=m;
+  const probes=[1,2,3,4].map(c=>m.channels[c].probe_gain);
+  $("scWarn").textContent = new Set(probes).size>1 ?
+    `Attenzione: attenuazione sonda diversa tra i canali (gain ${probes.join(", ")}; 0.1 = sonda 10X). Con cavi coassiali diretti va messo 1 su tutti.` : "";
+  let h=`<tr><th></th><th>V/div</th><th>offset [V]</th><th>pos [div]</th><th>sonda (gain)</th><th></th></tr>`;
+  for(const c of [1,2,3,4]){ const s=m.channels[c];
+    h+=`<tr><td><span class="dot" style="background:${COL[c]}"></span>CH${c}</td>
+      <td><input type="number" step="any" id="vs${c}" value="${s.scale}"></td>
+      <td><input type="number" step="any" id="vo${c}" value="${s.offset}"></td>
+      <td><input type="number" step="any" id="vpos${c}" value="${s.position}" class="small"></td>
+      <td><select id="pg${c}"><option value="1">1 (1X)</option><option value="0.1">0.1 (10X)</option></select></td>
+      <td><button onclick="setCh(${c})">imposta</button></td></tr>`;
+  }
+  $("scTable").innerHTML=h;
+  for(const c of [1,2,3,4]) $("pg"+c).value=String(m.channels[c].probe_gain===1?1:0.1);
+  $("hScale").value=m.hscale; $("hRec").value=String(m.record);
+  $("tSrc").value=m.trig_source; $("tLev").value=m.trig_level; $("tMode").value=m.trig_mode;
+  if(document.activeElement!==$("sAvg")) $("sAvg").value=String(m.navg);
+}
+async function setCh(c){
+  const values={scale:parseFloat($("vs"+c).value),offset:parseFloat($("vo"+c).value),position:parseFloat($("vpos"+c).value),probe_gain:parseFloat($("pg"+c).value)};
+  const r=await cmd({cmd:"scope_set",kind:"channel",ch:c,values}); if(r.ok) log(`CH${c} impostato`,"okm");
+}
+
+// ------------------------------------------------------------- eventi
+buildPlots(); buildPsd(); buildSquids();
+for(const c of [1,2,3]) for(const id of ["Ion","PXon","PXdis","Ir","ge","gm"]) $(id+c).addEventListener("change",()=>{dirty[c]=true;});
+for(const c of [1,2,3]) for(const [id] of MODE_MAP) $(id+c).addEventListener("change",()=>{dirtyMode[c]=true;});
+$("bRun").onclick=()=>cmd({cmd:"run",on:!info.running});
+$("cCorr").onchange=e=>cmd({cmd:"tee",on:!e.target.checked});
+$("bArm").onclick=()=>cmd({cmd:"arm",on:!info.armed});
+$("bRecElec").onclick=()=>{log("riconnessione elettronica…"); cmd({cmd:"reconnect",what:"elec"});};
+$("bSave").onclick=async()=>{ const r=await cmd({cmd:"save",name:$("iName").value,note:$("iNote").value}); if(r.ok) log(r.msg,"okm"); };
+$("sAvg").onchange=async e=>{ const r=await cmd({cmd:"scope_set",kind:"average",n:parseInt(e.target.value)}); if(r.ok) log(`oscilloscopio: ${e.target.value==="1"?"media disattivata":e.target.value+" medie"}`,"okm"); };
+$("sView").onchange=draw;
+$("cWP").onchange=draw;
+if(new URLSearchParams(location.search).get("view")==="xy") $("sView").value="xy";   // es. http://localhost:8765/?view=xy
+if(new URLSearchParams(location.search).get("phi")==="1") $("cPhi").checked=true;    // PSD in µΦ0/√Hz
+$("iHW").onchange=async e=>{ const r=await cmd({cmd:"vphi_cfg",halfwidth:parseFloat(e.target.value)}); if(r.ok) log(r.msg,"okm"); }; $("cOverlay").onchange=draw;
+$("bScRead").onclick=()=>cmd({cmd:"scope_settings"});
+$("bAuto").onclick=()=>cmd({cmd:"scope_set",kind:"autoscale",chs:[1,2,3,4]});
+document.querySelector("[data-h]").onclick=()=>cmd({cmd:"scope_set",kind:"horizontal",values:{scale:parseFloat($("hScale").value)}});
+document.querySelector("[data-r]").onclick=()=>cmd({cmd:"scope_set",kind:"horizontal",values:{record:parseInt($("hRec").value)}});
+document.querySelector("[data-t]").onclick=()=>cmd({cmd:"scope_set",kind:"trigger",values:{source:$("tSrc").value,level:parseFloat($("tLev").value),mode:$("tMode").value}});
+$("bRaw").onclick=async()=>{
+  const s=$("rCmd").value.trim(); if(s.length<2) return;
+  const r=await cmd({cmd:"raw",ch:parseInt($("rCh").value),letter:s[0],sub:s[1],data:s.slice(2).toUpperCase()});
+  if(r.ok) log(r.msg,"okm");
+};
+$("rCmd").onkeydown=e=>{ if(e.key==="Enter") $("bRaw").click(); };
+window.onresize=()=>{ draw(); drawPsd(); };
+$("bNoise").onclick=()=>cmd({cmd:"noise_cfg",on:info.mode!=="noise",nwin:parseInt($("iNwin").value)});
+$("iNwin").onchange=async e=>{ const r=await cmd({cmd:"noise_cfg",nwin:parseInt(e.target.value)}); if(r.ok) log(`PSD: ${r.noise_nwin} finestre`,"okm"); };
+$("cPhi").onchange=drawPsd;
+connect();
+</script>
+</body>
+</html>
