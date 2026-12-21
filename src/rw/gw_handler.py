@@ -17,8 +17,49 @@ def fix_path(path):
     if path[-1] != "/":
         path += "/"
     return path
- 
- 
+
+
+MIN_AGE_S = 300     # a file modified less than this many seconds ago may still be written
+
+
+def is_closed(path, min_age_s=MIN_AGE_S, now=None):
+    '''
+    True if a daily `.gw` file is no longer being written.
+
+    A file is considered open (False) if its name starts with today's date
+    (ddmmyy, in Rome or in UTC) or if it was modified in the last `min_age_s`
+    seconds. Readers of the daily files should open only closed files.
+
+    Parameters
+    ----------
+    path : string or path-like
+        Path of the `.gw` file.
+    min_age_s : float
+        Minimum time since the last modification, in seconds. Default = 300.
+    now : float or None
+        Current epoch time (for tests). Default = None (time.time()).
+    '''
+    import time
+    from zoneinfo import ZoneInfo
+    now = time.time() if now is None else now
+    name = os.path.basename(os.fspath(path))
+    today = {datetime.fromtimestamp(now, ZoneInfo(tz)).strftime("%d%m%y") for tz in ("Europe/Rome", "UTC")}
+    if any(name.startswith(p) for p in today):
+        return False
+    return (now - os.stat(path).st_mtime) >= min_age_s
+
+
+def open_closed(path, min_age_s=MIN_AGE_S):
+    '''
+    Return a GwReader for `path`, refusing (PermissionError) a file that may
+    still be written (see `is_closed`).
+    '''
+    if not is_closed(path, min_age_s):
+        raise PermissionError(f"{path} may still be being written; refusing to open.")
+    return GwReader(os.fspath(path))
+
+
+
 class GwWriter:
     
     '''
@@ -599,6 +640,43 @@ class GwReader:
         else:
             return tstart,tstop,tstamps,positions.astype(int), internal_positions.astype(int)
 
+    def get_timing(self, Tname):
+        '''
+        Timestamps and hardware counters of every acquisition (block) of a tone,
+        without loading the I/Q traces.
+
+        Parameters
+        ----------
+        Tname : string
+            Resonance name (e.g. rk08_3A).
+
+        Return
+        ----------
+        out : dict
+            - "t0" : ndarray, unix time of the first sample of each block (s),
+              sorted in time (stable sort, as get_reso_data)
+            - "counter" : ndarray (int64), ADC clock ticks at each block, same order
+            - "fs", "fir_dec" : sampling rate (Hz) and FIR decimation (first dataset)
+            - "block_len" : samples per block of the first dataset
+            - "block_len_all" : samples per block of every dataset (loc 0, 1, ...)
+            - "n_locs" : number of dataset groups of the tone
+        '''
+        _, _, t0, pos, ipos = self.get_times(Tname=Tname, return_tstamps=True)
+        locs = self.get_tones_loc(Tname)
+        per_loc = {int(loc): self._get_dataset(Tname=Tname, loc=loc, trace=False) for loc in locs}
+        counter = np.array([np.atleast_1d(per_loc[p]["counter"])[i] for p, i in zip(pos, ipos)],
+                           dtype=np.int64)
+        # get_times walks the loc groups in string order ("0","1","10",...,"2"): sort by t0
+        t0 = np.asarray(t0, dtype=float)
+        order = np.argsort(t0, kind="stable")
+        with h5py.File(self._file, 'r') as f:
+            g = f["tones"][Tname]
+            blens = [int(g[loc]["data"]["i"].shape[-1]) for loc in sorted(g.keys(), key=int)]
+        info = per_loc[int(locs[0])]
+        return {"t0": t0[order], "counter": counter[order], "fs": float(info["fs"]),
+                "fir_dec": float(info["fir_dec"]), "block_len": blens[0],
+                "block_len_all": blens, "n_locs": len(locs)}
+
     def _check_compressed(self):
         for tone in self.get_tones_labels():
             if len(self.get_tones_loc(tone)) > 1:
@@ -754,9 +832,10 @@ class GwReader:
 
 
     def get_IQ(self,dic,skip=0,remove_dc=True,correct_circle=False):
-        
-        I = dic["i"][:,:].flatten()
-        Q = dic["q"][:,:].flatten()
+
+        # a file with a single acquisition stores i, q as 1D and t0 as a scalar
+        I = np.atleast_2d(dic["i"]).flatten()
+        Q = np.atleast_2d(dic["q"]).flatten()
 
         I0 = np.mean(I[skip:]) if remove_dc else 0
         Q0 = np.mean(Q[skip:]) if remove_dc else 0
@@ -776,9 +855,10 @@ class GwReader:
                     
         z = I_cor + 1j*Q_cor
         tt = []
-        t = np.arange(0,dic["i"].shape[1])*(1/dic["fs"])
-        for i in range(len(dic["t0"])):
-            tt.append(t+dic["t0"][i])
+        t = np.arange(0,np.atleast_2d(dic["i"]).shape[1])*(1/dic["fs"])
+        t0 = np.atleast_1d(dic["t0"])
+        for i in range(len(t0)):
+            tt.append(t+t0[i])
         t_long = np.array(tt).flatten()
         return t_long, z
         

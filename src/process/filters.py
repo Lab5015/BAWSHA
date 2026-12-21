@@ -21,7 +21,7 @@ def PSD(edata, t_sample, window="hann"):
     onesided = not np.iscomplexobj(edata)
     _, pxx = signal.welch(edata, fs=1./t_sample, window=window, nperseg=N,
                           scaling="density", axis=1, return_onesided=onesided)
-    pxx = pxx.mean(axis=0)
+    pxx = pxx.mean(axis=0, dtype=np.float64)    # float64 accumulation also for float32 data
 
     if onesided:
         # one-sided -> two-sided density: welch doubles every bin except DC and Nyquist
@@ -99,8 +99,26 @@ class OF():
         return
 
 
-    def filter_event(self, edata,domain="time"): 
-    
+    def filter_event(self, edata,domain="time",n_causal=None,dtype=None):
+        """
+        Filter edata with H.
+
+        domain="frequency": circular filtering of one trace (1D) or of a matrix
+        of traces (one per row), output rotated by half a trace.
+
+        domain="time": linear filtering of a continuous stream (1D) with the
+        impulse response h of H, y[k] = sum_m h[m] edata[k - m], keeping the
+        lags m in [-(n - n_causal), n_causal), n = len(H).
+        n_causal : int or None
+            Default None = n // 2 (lags centred on 0). For a template that
+            starts at its onset (e.g. a ring-down) the matched filter is
+            anticausal: n_causal = n // 8 keeps almost all of its response, and
+            the output peaks at the onset.
+        dtype : numpy dtype or None
+            If given, h and edata are cast to it before the convolution
+            (e.g. np.complex64 to halve memory and time on a full day).
+        """
+
         if domain == "frequency":
             """Works on a single trace (1D) or on a matrix of traces (one per row)."""
             event_OF_f = self._H*np.fft.fft(edata) if np.ndim(edata) == 1 else np.fft.fft(edata, axis=1)*self._H
@@ -114,10 +132,15 @@ class OF():
             else:
                 return np.concatenate((event_OF[:,int(edata.shape[1]/2):edata.shape[1]],event_OF[:,0:int(edata.shape[1]/2)]),axis=1)
         if domain == "time":
-            h = np.roll(np.fft.ifft(self._H), len(self._H) // 2)
+            n = len(self._H)
+            shift = n // 2 if n_causal is None else n - int(n_causal)    # lags kept: [-shift, n - shift)
+            h = np.roll(np.fft.ifft(self._H), shift)
+            if dtype is not None:
+                h = h.astype(dtype)
+                edata = np.asarray(edata).astype(dtype)
 
             filtered = scipy.signal.oaconvolve(edata, h, mode="full")
-            filtered = filtered[len(self._H) // 2: len(self._H) // 2 + len(edata)]        
+            filtered = filtered[shift: shift + len(edata)]
             return filtered  
         
         
