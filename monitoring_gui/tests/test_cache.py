@@ -174,24 +174,33 @@ def test_cache_dir_guard():
 
 
 def test_prune():
-    """Old day folders and old temporary files go; recent ones, other folders and files stay."""
+    """Above the size limit whole day folders go, the ones written longest ago first, except those
+    kept by the daemon; other folders and files stay; old temporary files go anyway."""
     with tempfile.TemporaryDirectory() as td:
         _setup(Path(td))
         root = settings.CACHE_DIR
         now = time.mktime((2026, 12, 21, 12, 0, 0, 0, 0, -1))
-        for name in ("011026_gw", "201226_gw", "notaday_gw"):
+        written = {"011026_gw": 1, "151226_gw": 2, "201226_gw": 3, "notaday_gw": 0}   # days ago
+        for name, ago in written.items():
             (root / name).mkdir(parents=True)
-            (root / name / "tb_3C.npz").write_bytes(b"x")
+            f = root / name / "tb_3C.npz"
+            f.write_bytes(b"x" * 1000)
+            os.utime(f, (now - ago * 86400, now - ago * 86400))
         old_tmp, new_tmp = root / "201226_gw" / ".tb_3C.npz.abc.tmp", root / "201226_gw" / ".rk08_3A.npz.def.tmp"
         old_tmp.write_bytes(b"x")
         new_tmp.write_bytes(b"x")
         os.utime(old_tmp, (now - 7200, now - 7200))
         os.utime(new_tmp, (now - 60, now - 60))
         (root / "daemon.log").write_text("log")
-        removed = cache.prune_cache(30, log=lambda m: None, now=now)
-        assert removed == ["011026_gw"]
-        assert sorted(p.name for p in root.iterdir()) == ["201226_gw", "daemon.log", "notaday_gw"]
+        quiet = dict(log=lambda m: None, now=now)
+        assert cache.prune_cache(10_000, **quiet) == []                  # under the limit: only the old tmp goes
         assert not old_tmp.exists() and new_tmp.exists()
+        # 4004 bytes in all: down to 2500 -> two day folders go; 151226 is kept (the daemon's), so 011026, 201226
+        removed = cache.prune_cache(2500, keep=[Path("151226.gw")], **quiet)
+        assert removed == ["011026_gw", "201226_gw"], removed
+        assert sorted(p.name for p in root.iterdir()) == ["151226_gw", "daemon.log", "notaday_gw"]
+        u = cache.cache_usage()
+        assert u["bytes"] == 2003 and u["max_bytes"] == int(settings.CACHE_MAX_GB * 1e9)
 
 
 if __name__ == "__main__":

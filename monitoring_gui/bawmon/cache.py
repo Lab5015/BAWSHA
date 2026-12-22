@@ -19,7 +19,9 @@ Location: settings.CACHE_DIR/<file stem>_gw/ . There is one cache for all users 
     never half a file, and two writers never write into the same temporary file;
   - the computation of an entry runs under a lock (fcntl.flock on .<tone>.lock): a second process
     that needs the same entry waits, then finds it fresh and does not compute it again.
-The cache is regenerable; prune_cache removes days older than 30 days (the only automatic deletion).
+The cache is regenerable. Its size is limited (settings.CACHE_MAX_GB): beyond it prune_cache removes
+whole day folders, the ones written longest ago first, never the days the daemon keeps (the only
+automatic deletion).
 """
 from __future__ import annotations
 
@@ -496,21 +498,27 @@ def load_fit_summary(path) -> list[dict]:
 
 
 # ---------------------------------------------------------------- filling and pruning
-def update_cache(files, tones=None, log=print) -> int:
+def update_cache(files, tones=None, log=print, progress=None) -> int:
     """Compute every missing or stale entry of `files` (all monitored tones, or `tones`).
-    Returns the number of (file, tone) computed. Files that are not closed are skipped."""
+    Returns the number of (file, tone) computed. Files that are not closed are skipped.
+    progress(k, n, msg): called before step k of n of each file (timing, the tones, coincidences and
+    fit summary); it may raise to stop (a BaseException, e.g. webapp.jobs.Cancelled, is not caught)."""
     n = 0
     for p in files:
         if not gw_handler.is_closed(p):
             log(f"skip {p.name}: not closed (today's file or recently modified)")
             continue
         try:
+            if progress:
+                progress(0, None, f"{p.name}: timing")
             if load_timing(p) is None:
                 log(f"{p.name}: timing")
                 save_timing(p)
             reader = open_reader(p)
             tlist = monitored_tones(p) if tones is None else list(tones)
-            for tone in tlist:
+            for k, tone in enumerate(tlist):
+                if progress:
+                    progress(k + 1, len(tlist) + 2, f"{p.name}: {tone}")
                 need = missing(p, tone)
                 if need:
                     log(f"{p.name}: {tone} ({', '.join(need)})")
@@ -522,6 +530,8 @@ def update_cache(files, tones=None, log=print) -> int:
                         continue
                 if not is_cached_centre(p, tone):
                     load_centres(p, tone, load_tone(p, tone))
+            if progress:
+                progress(len(tlist) + 1, len(tlist) + 2, f"{p.name}: coincidences, fit summary")
             if all(is_cached_of(p, t) for t in tlist) and not is_cached_coinc(p, tlist):
                 compute_coinc(p, reader, tlist, log=log)
             if summary_stale(p):
@@ -532,27 +542,60 @@ def update_cache(files, tones=None, log=print) -> int:
     return n
 
 
-def prune_cache(keep_days: int = 30, log=print, now: float | None = None) -> list[str]:
-    """Remove the cache folders of days older than keep_days, and temporary files left by killed
-    writers (older than TMP_MAX_AGE_S). Only touches cache_dir()/<ddmmyy...>_gw folders (regenerable
-    from the .gw files), never the source data. Returns the removed folder names."""
+def _day_folders(root: Path) -> list[Path]:
+    """The <ddmmyy...>_gw folders of the cache (real folders directly in it, no links)."""
+    return [d for d in sorted(root.glob("*_gw*"))
+            if d.is_dir() and not d.is_symlink() and d.resolve().parent == root and date_key(d) != dt.datetime.min]
+
+
+def _folder_size(d: Path) -> tuple[int, float]:
+    """(bytes, last write) of the files in a folder."""
+    size, last = 0, 0.0
+    for f in d.rglob("*"):
+        with contextlib.suppress(OSError):
+            st = f.lstat()
+            if not f.is_dir():
+                size += st.st_size
+                last = max(last, st.st_mtime)
+    return size, last
+
+
+def cache_usage() -> dict:
+    """Bytes used by the whole cache folder, and the limit."""
+    root = cache_dir()
+    used = _folder_size(root)[0] if root.is_dir() else 0
+    return {"bytes": used, "max_bytes": int(settings.CACHE_MAX_GB * 1e9)}
+
+
+def prune_cache(max_bytes: int | None = None, keep=(), log=print, now: float | None = None) -> list[str]:
+    """Keep the cache under max_bytes (default settings.CACHE_MAX_GB): remove whole day folders, the
+    ones written longest ago first, never those of the files in `keep` (the days the daemon keeps).
+    Also removes temporary files left by killed writers (older than TMP_MAX_AGE_S).
+    Only touches cache_dir()/<ddmmyy...>_gw folders (regenerable from the .gw files), never the
+    source data. Returns the removed folder names."""
     root = cache_dir()
     if not root.is_dir():
         return []
     now = time.time() if now is None else now
-    cutoff = dt.datetime.fromtimestamp(now) - dt.timedelta(days=keep_days)
-    removed = []
-    for d in sorted(root.glob("*_gw*")):
-        if not d.is_dir() or d.is_symlink() or d.resolve().parent != root:
-            continue
-        day = date_key(d)
-        if day != dt.datetime.min and day < cutoff:
-            shutil.rmtree(d)
-            removed.append(d.name)
-            log(f"pruned cache {d.name} (older than {keep_days} days)")
-            continue
+    max_bytes = int(settings.CACHE_MAX_GB * 1e9) if max_bytes is None else max_bytes
+    for d in _day_folders(root):
         for tmp in d.rglob(".*.tmp"):
             with contextlib.suppress(OSError):
                 if now - tmp.stat().st_mtime > TMP_MAX_AGE_S:
                     tmp.unlink()
+    total = _folder_size(root)[0]
+    if total <= max_bytes:
+        return []
+    protect = {_dir(p).name for p in keep}
+    days = [(d, *_folder_size(d)) for d in _day_folders(root) if d.name not in protect]
+    days.sort(key=lambda x: x[2])                       # last write: oldest first
+    removed = []
+    for d, size, last in days:
+        if total <= max_bytes:
+            break
+        shutil.rmtree(d)
+        total -= size
+        removed.append(d.name)
+        log(f"pruned cache {d.name} ({size / 1e6:.0f} MB, last written {dt.datetime.fromtimestamp(last):%Y-%m-%d %H:%M}): "
+            f"cache above {max_bytes / 1e9:g} GB")
     return removed

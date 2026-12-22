@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAUSCIA monitor</title>
+<link rel="stylesheet" href="/mpl_css/mpl.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>BAUSCIA monitor</h1>
+  <span id="status" class="muted"></span>
+  <a class="guide-link" href="/guide" target="_blank" title="come si usa la pagina (si apre in una nuova scheda)">Guida</a>
+</header>
+
+<div class="main">
+  <aside>
+    <section id="days-box" class="box">
+      <h2>Days <span class="muted">(closed files only)</span></h2>
+      <p class="hint">Default: last 2 days. Tick any days, also not consecutive, then <em>Show selected</em>.
+        Used by every Data-quality tab. Number: tones in the cache (– = not cached).</p>
+      <ul id="days" class="days"></ul>
+      <div class="row">
+        <button id="btn-show">Show selected</button>
+        <button id="btn-last2">Last 2 days</button>
+      </div>
+      <button id="btn-cache" class="wide" title="compute and keep everything of the ticked days (Analysis and Data quality)">Add selected to cache</button>
+      <div id="cache-job" class="cache-job"></div>
+      <p id="cache-note" class="hint"></p>
+    </section>
+
+    <section class="box">
+      <h2>SQUID V<sub>Φ</sub> <span class="muted">(V/Φ0, on 50 Ω)</span></h2>
+      <table class="vphi">
+        <thead><tr><th>crystal</th><th>SQUID</th><th>V<sub>Φ</sub></th><th></th></tr></thead>
+        <tbody id="vphi"></tbody>
+      </table>
+      <button id="btn-vphi-reset" class="wide">Reset to table</button>
+      <p id="vphi-note" class="hint"></p>
+    </section>
+  </aside>
+
+  <section class="content">
+    <div class="banner">
+      <div id="banner" class="banner-text"></div>
+      <img id="cryo" class="cryo" alt="cryostat temperatures">
+    </div>
+
+    <nav class="macro">
+      <button data-macro="dq" class="active">Data quality</button>
+      <button data-macro="an">Analysis</button>
+    </nav>
+
+    <!-- ===================================================== Data quality -->
+    <div id="macro-dq" class="macro-page">
+      <nav class="sub" data-macro="dq">
+        <button data-sub="overview">Overview</button>
+        <button data-sub="psd">PSD</button>
+        <button data-sub="fits">Fit results</button>
+        <button data-sub="coverage">Coverage &amp; timing</button>
+        <button data-sub="rms">RMS</button>
+        <button data-sub="spec">Spectrogram</button>
+      </nav>
+      <div class="bar crystal-bar">
+        <span>crystal</span><span class="radios crystals"></span>
+        <span class="radios units-bar">units
+          <label><input type="radio" name="units" value="V" checked> V²/Hz</label>
+          <label><input type="radio" name="units" value="flux"> µΦ0/√Hz</label>
+        </span>
+      </div>
+
+      <!-- Overview -->
+      <div class="tab" data-tab="overview">
+        <div class="bar">
+          <label>zoom ± <input id="ov-zoom" type="number" min="0.5" max="130" step="0.5" value="4"> Hz</label>
+          <label><input id="ov-centre" type="checkbox" checked> Lorentz centre on spectrogram</label>
+          <button id="btn-ov-reload">Reload</button>
+          <span id="ov-info" class="muted"></span>
+        </div>
+        <div id="ov-grid" class="grid"></div>
+      </div>
+
+      <!-- PSD -->
+      <div class="tab" data-tab="psd">
+        <div class="bar">
+          <span class="radios">
+            <label><input type="radio" name="psd-mode" value="all" checked> whole selection (days averaged)</label>
+            <label><input type="radio" name="psd-mode" value="chunks"> chunks of</label>
+          </span>
+          <input id="psd-hours" type="number" min="0.05" max="240" step="0.5" value="4"> h
+          <label>chunk <select id="psd-idx"></select></label>
+          <label><input id="psd-overlay" type="checkbox"> overlay all chunks</label>
+          <span id="psd-span" class="muted"></span>
+        </div>
+        <div class="bar">
+          <label>Welch segment <input id="psd-nblocks" type="number" min="1" max="64" step="1" value="1"> block(s) (~9.77 s)</label>
+          <label><input id="psd-fit" type="checkbox" checked> Lorentzian fit ±</label>
+          <input id="psd-fithz" type="number" min="0.5" max="50" step="0.5" value="5"> Hz
+          <button id="btn-psd">Compute PSD</button>
+          <span id="psd-job"></span>
+        </div>
+        <div class="bar">
+          <label><input id="psd-zoom" type="checkbox" checked> zoom on peak ±</label>
+          <input id="psd-zoomhz" type="number" min="0.5" max="130" step="0.5" value="5"> Hz
+          <label><input id="psd-logy" type="checkbox"> log y</label>
+          <span id="psd-info" class="muted"></span>
+        </div>
+        <div id="psd-grid" class="grid"></div>
+      </div>
+
+      <!-- Fit results -->
+      <div class="tab" data-tab="fits">
+        <p class="hint">Lorentzian fit of the PSD tab (days and windows of its last computation): power + flat background.
+          Red rows: fit not valid or χ²/ndof &gt; 3.</p>
+        <p id="fits-info" class="muted"></p>
+        <div class="table-wrap short"><table id="fits-table" class="summary"></table></div>
+        <div id="fits-img" class="wide-img"></div>
+      </div>
+
+      <!-- Coverage & timing -->
+      <div class="tab" data-tab="coverage">
+        <div class="bar">
+          <label><input id="cov-all" type="checkbox"> all closed files (else: the days shown)</label>
+          <button id="btn-cov">Check timing</button>
+          <span id="cov-job"></span>
+        </div>
+        <p class="hint">Checks per file: missing blocks (counter and t0), partial steps, duplicates, time going back,
+          tones that differ between blocks; gap from the previous file. Cached per file (read once).</p>
+        <p id="cov-info" class="muted"></p>
+        <div class="table-wrap short"><table id="cov-table" class="summary"></table></div>
+        <div id="cov-img" class="wide-img"></div>
+      </div>
+
+      <!-- RMS -->
+      <div class="tab" data-tab="rms">
+        <div class="bar">
+          <label>step threshold <input id="rms-thr" type="number" min="1" max="100" step="1" value="20"> %</label>
+          <label>window <input id="rms-win" type="number" min="5" max="601" step="2" value="31"> blocks</label>
+          <button id="btn-rms">Compute RMS</button>
+          <span id="rms-job"></span>
+          <span id="rms-info" class="muted"></span>
+        </div>
+        <div id="rms-img" class="wide-img"></div>
+      </div>
+
+      <!-- Spectrogram -->
+      <div class="tab" data-tab="spec">
+        <div class="bar">
+          <label>tone <select id="spec-tone"><option value="all">all</option></select></label>
+          <label>slice <input id="spec-slice" type="number" min="1" max="2000" step="1" value="60"> blocks (60 ≈ 10 min)</label>
+          <label>f <input id="spec-fmin" type="number" min="-131" max="131" step="1" value="0"></label>
+          <label>to <input id="spec-fmax" type="number" min="-131" max="131" step="1" value="100"> Hz</label>
+          <button id="btn-spec">Compute spectrogram</button>
+          <span id="spec-job"></span>
+        </div>
+        <div class="bar">
+          <label><input id="spec-only" type="checkbox" checked> only ±</label>
+          <input id="spec-half" type="number" min="0.5" max="60" step="0.5" value="4"> Hz around the peak
+          <label><input id="spec-rel" type="checkbox"> rel. to median (dB)</label>
+          <label><input id="spec-centre" type="checkbox" checked> Lorentz centre</label>
+          <span id="spec-info" class="muted"></span>
+        </div>
+        <div id="spec-grid" class="grid"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================== Analysis -->
+    <div id="macro-an" class="macro-page hidden">
+      <div id="per-bar" class="bar">
+        <span>Period (Rome time, YYYY-MM-DD HH:MM) from</span>
+        <input id="per-from" class="time" type="text">
+        <span>to</span>
+        <input id="per-to" class="time" type="text">
+        <button id="btn-apply">Apply</button>
+        <button id="btn-24h">Last 24 h</button>
+        <span id="per-info" class="muted"></span>
+      </div>
+      <div class="bar">
+        <span>OF parameters</span>
+        <select id="cfg-select"></select>
+        <span id="cfg-load" class="hidden">
+          <label class="button">Choose file… <input id="cfg-file" type="file" accept=".csv,text/csv" hidden></label>
+          <span class="muted">CSV like data/mode_table_run12.csv, columns tone, LO_frequency, f_if_Hz, Gamma_Hz
+            [, T_mK, valid]</span>
+        </span>
+        <span id="cfg-info"></span>
+      </div>
+      <nav class="sub" data-macro="an">
+        <button data-sub="summary">Summary table</button>
+        <button data-sub="ray">Rayleigh</button>
+        <button data-sub="of">Filtered (OF)</button>
+        <button data-sub="event">Event inspector</button>
+      </nav>
+
+      <!-- Summary + its thresholds (also used by Rayleigh) -->
+      <div class="bar sum-bar">
+        <label>flag OF if SNR &gt; <input id="sum-snr" type="number" step="0.5" min="4" value="5"></label>
+        <label>flag filtered tails if obs/exp outside [1/x, x], x = <input id="sum-x" type="number" step="0.05" min="1.05" value="1.3"></label>
+        <label>and Poisson p &lt;
+          <select id="sum-p"><option>1e-2</option><option selected>1e-3</option><option>1e-4</option><option>1e-5</option><option>1e-6</option></select>
+        </label>
+        <button id="btn-compute">Compute</button>
+        <span id="sum-job"></span>
+      </div>
+
+      <div class="tab" data-tab="summary">
+        <p class="hint">Tails: N(x &gt; kσ) / (N exp(−k²/2)) over the period, σ from a Rayleigh fit of each distribution
+          (raw |z| per 10-min slice, filtered |y|); red = filtered tail outside [1/x, x] AND Poisson p below the
+          threshold (p shown), or an OF event (row-edge artefacts excluded). Click an OF cell: Event inspector.</p>
+        <p id="sum-info" class="muted"></p>
+        <div class="table-wrap"><table id="sum-table" class="summary"></table></div>
+      </div>
+
+      <div class="tab" data-tab="ray">
+        <div class="bar crystal-bar"><span>crystal</span><span class="radios crystals"></span></div>
+        <p class="hint">Survival of the raw |z| (<span class="sw" style="background:#737373"></span> grey) and of the
+          filtered |y| (<span class="sw" style="background:#1f77b4"></span> blue), each in units of its fitted σ;
+          dashed: Rayleigh exp(−x²/2). Flags with the thresholds of the bar above.
+          Loudest raw samples of a tone in the period: double-click its panel, or
+          <span id="ray-buttons"></span></p>
+        <div id="ray-loud" class="wide-img"></div>
+        <div id="ray-grid" class="grid ray"></div>
+      </div>
+
+      <div class="tab" data-tab="of">
+        <div class="bar">
+          <span>crystal</span><span class="radios crystals" data-all="1"></span>
+          <label>SNR threshold <input id="of-thr" type="number" min="4" max="1000" step="0.5" value="5"></label>
+          <label>max plots <input id="of-max" type="number" min="1" max="200" step="1" value="30"></label>
+          <label>sort by <select id="of-sort"></select></label>
+          <button id="btn-of">Load (period)</button>
+          <span id="of-job"></span>
+        </div>
+        <p id="of-info" class="muted"></p>
+        <div id="of-grid" class="grid of"></div>
+      </div>
+
+      <div class="tab" data-tab="event">
+        <div class="bar">
+          <label>time (Rome) <input id="ev-time" class="time wide" type="text" placeholder="YYYY-MM-DD HH:MM:SS.fff"></label>
+          <label>− <input id="ev-pre" type="number" min="0.5" max="60" step="0.5" value="2"></label>
+          <label>/ + <input id="ev-post" type="number" min="0.5" max="60" step="0.5" value="8"> s</label>
+          <button id="btn-ev">Show</button>
+          <button id="btn-ev-loud" title="the loudest OF event of the period (Summary)">Loudest event of the period</button>
+          <label>SNR threshold <input id="ev-thr" type="number" min="1" max="1000" step="0.5" value="5"></label>
+          <span id="ev-job"></span>
+        </div>
+        <div class="bar">
+          <span>crystal</span><span id="ev-crystals" class="radios"></span>
+          <span class="radios">show
+            <label><input type="checkbox" class="ev-show" value="i"> I</label>
+            <label><input type="checkbox" class="ev-show" value="q"> Q</label>
+            <label><input type="checkbox" class="ev-show" value="z" checked> |z| raw</label>
+            <label><input type="checkbox" class="ev-show" value="y" checked> filtered |y|</label>
+          </span>
+          <label><input id="ev-map" type="checkbox" checked> coincidence map (all tones)</label>
+        </div>
+        <div class="bar">
+          <span>export &nbsp; selected panel (click on it):</span> <b id="ev-sel">–</b>
+          <button id="btn-ev-png">PNG</button>
+          <button id="btn-ev-txt">data (txt)</button>
+          <span class="vsep"></span>
+          <button id="btn-ev-zip">Save all (PNG + txt of every tone, zip)</button>
+          <span id="ev-info" class="muted"></span>
+        </div>
+        <p class="hint">Toolbar: home / back / forward, pan, zoom (all panels share the time axis), download.
+          Double-click a row of the map to show its crystal. Format YYYY-MM-DD HH:MM:SS[.fff]; or click an event
+          in Filtered (OF) or in the Summary table.</p>
+        <div id="ev-figure" class="ev-figure"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="/mpl.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/dq.js"></script>
+<script src="/static/an.js"></script>
+</body>
+</html>

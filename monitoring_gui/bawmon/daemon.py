@@ -63,7 +63,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--days", type=int, default=2, help="number of most recent closed days to keep cached")
     ap.add_argument("--interval", type=float, default=900, help="seconds between checks")
-    ap.add_argument("--keep-days", type=int, default=30, help="remove cached days older than this")
+    ap.add_argument("--max-gb", type=float, default=settings.CACHE_MAX_GB,
+                    help="size limit of the cache (GB): beyond it the days written longest ago are removed "
+                         "(default BAW_CACHE_MAX_GB or %(default)g)")
     ap.add_argument("--once", action="store_true", help="fill the cache once and exit")
     ap.add_argument("--files", nargs="+", help="cache these closed files (names) instead of the last N days")
     a = ap.parse_args(argv)
@@ -77,7 +79,8 @@ def main(argv=None):
     LOGFILE = root / "daemon.log"
     (root / "daemon.pid").write_text(str(os.getpid()))
     os.nice(19)
-    log(f"started: data {settings.GW_DIR}, cache {root}, days {a.days}, interval {a.interval:g} s")
+    log(f"started: data {settings.GW_DIR}, cache {root}, days {a.days}, interval {a.interval:g} s, "
+        f"limit {a.max_gb:g} GB")
     started = code_mtime()
     while True:
         if code_changed(started):            # code changed: restart with the new code (same pid)
@@ -93,7 +96,7 @@ def main(argv=None):
         n = cache.update_cache(files, log=log)
         if n:
             log(f"cached {n} tone(s) for {[p.name for p in files]} in {time.time() - t:.0f} s")
-        cache.prune_cache(a.keep_days, log=log)
+        cache.prune_cache(int(a.max_gb * 1e9), keep=files, log=log)
         if a.once:
             break
         for _ in range(int(a.interval // 10)):    # sleep in steps, to notice code changes soon

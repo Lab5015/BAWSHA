@@ -7,7 +7,7 @@
 #   ./cache_daemon.sh log        segue il log (Ctrl+C per uscire)
 #   ./cache_daemon.sh once [--files 191226.gw 201226.gw]   riempie la cache una volta, in primo piano
 #
-# Le opzioni dopo start/once passano al demone (--days, --interval, --keep-days, --files:
+# Le opzioni dopo start/once passano al demone (--days, --interval, --max-gb, --files:
 # vedi PYTHONPATH=../src:. python -m bawmon.daemon --help).
 # Cache, log (daemon.log) e pid (daemon.pid) stanno in $BAW_CACHE_DIR (default ~/.cache/baw_monitor).
 # Variabili d'ambiente: PYTHON (default /home/installs/bawenv/bin/python), BAW_GW_DIR, BAW_CACHE_DIR,
