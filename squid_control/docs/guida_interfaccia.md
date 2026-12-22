@@ -17,7 +17,7 @@ Dettagli tecnici e stato del lavoro: `README.md` e `docs/HANDOFF_2026-11-27.md`.
 
 ## 2. Avvio
 
-Dalla cartella `~/BAWSHA_squid/squid_control`:
+Dalla cartella `~/BAWSHA_development/squid_control`:
 
 ```bash
 ./webui.sh start     # avvia il server in background

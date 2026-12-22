@@ -67,7 +67,7 @@ oggi, né uno modificato negli ultimi 5 minuti, e sempre in sola lettura.
 ## Demone
 
 ```bash
-cd ~/BAWSHA_squid/monitoring_gui
+cd ~/BAWSHA_development/monitoring_gui
 ./cache_daemon.sh start      # in background, sopravvive alla chiusura del terminale
 ./cache_daemon.sh status
 ./cache_daemon.sh log
@@ -83,7 +83,7 @@ prima della copia di BAWSHA installata in `bawenv`, che non si può aggiornare.
 ## Server web
 
 ```bash
-cd ~/BAWSHA_squid/monitoring_gui
+cd ~/BAWSHA_development/monitoring_gui
 ./web_server.sh start        # porta 8050; in background, sopravvive alla chiusura del terminale
 ./web_server.sh status
 ./web_server.sh restart      # dopo una modifica del codice Python (i file in static/ arrivano subito)
@@ -151,7 +151,7 @@ calibrazione degli SQUID (`BAW_SQUID_TABLE`). Sono dati, non codice: stanno nell
 ## Test
 
 ```bash
-cd ~/BAWSHA_squid/monitoring_gui
+cd ~/BAWSHA_development/monitoring_gui
 PYTHONPATH=../src:. /home/installs/bawenv/bin/python tests/test_cache.py
 PYTHONPATH=../src:. /home/installs/bawenv/bin/python tests/test_webapp.py
 ```
