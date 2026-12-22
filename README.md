@@ -2,6 +2,8 @@
 
 This project is a colection of classes, modules and packages used to handle and analyze data from BAW. It is built on top of the standard python packages for scientific computing.
 
+Branches (`main`, `development`), clones and how to bring new work into `main`: see [DEVELOPMENT.md](DEVELOPMENT.md).
+
 ### Installation
 
 1. Open up your terminal and clone the repository locally:
